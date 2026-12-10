@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default permissions for PNG-NES windows",
+  "windows": ["character", "settings"],
+  "permissions": ["core:default", "dialog:default"]
+}
