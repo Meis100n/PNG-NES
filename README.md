@@ -2,6 +2,15 @@
 
 ![PNG-NES](docs/screenshot.png)
 
+[![Release](https://img.shields.io/github/v/release/Meis100n/PNG-NES?label=release)](https://github.com/Meis100n/PNG-NES/releases/latest)
+[![CI](https://github.com/Meis100n/PNG-NES/actions/workflows/ci.yml/badge.svg)](https://github.com/Meis100n/PNG-NES/actions/workflows/ci.yml)
+
+## Скачать
+
+- [Последний релиз](https://github.com/Meis100n/PNG-NES/releases/latest)
+- Linux: `PNG-NES_0.1.0_amd64.AppImage` или `.deb`
+- Windows: сборка через GitHub Actions, готовый `.exe` пока не приложен
+
 PNGtuber-оверлей для Linux и Windows: PNG-персонаж меняет кадры по громкости микрофона, дышит, моргает (если есть кадры) и управляется из трея, горячими клавишами или CLI.
 
 Сделано на **Tauri 2 + Rust** (аудио и состояние) и **React + TypeScript** (рендер и настройки).
