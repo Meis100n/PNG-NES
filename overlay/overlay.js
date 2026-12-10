@@ -18,13 +18,32 @@
     $(name).classList.toggle("hidden", name !== scene);
   }
 
+  function viewport() {
+    // OBS can create the CEF browser with a 0×0 viewport while the source is
+    // hidden. Fall back to the canvas size instead of scaling the stage to 0.
+    const width =
+      window.innerWidth ||
+      document.documentElement.clientWidth ||
+      document.body?.clientWidth ||
+      1920;
+    const height =
+      window.innerHeight ||
+      document.documentElement.clientHeight ||
+      document.body?.clientHeight ||
+      1080;
+    return { width, height };
+  }
+
   function fit() {
-    const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    const { width, height } = viewport();
+    const scale = Math.max(0.05, Math.min(width / 1920, height / 1080));
     stage.style.transform = `scale(${scale})`;
-    stage.style.left = `${Math.max(0, (window.innerWidth - 1920 * scale) / 2)}px`;
-    stage.style.top = `${Math.max(0, (window.innerHeight - 1080 * scale) / 2)}px`;
+    stage.style.left = `${Math.max(0, (width - 1920 * scale) / 2)}px`;
+    stage.style.top = `${Math.max(0, (height - 1080 * scale) / 2)}px`;
   }
   window.addEventListener("resize", fit);
+  window.addEventListener("pageshow", fit);
+  document.addEventListener("visibilitychange", fit);
   fit();
 
   function href(url) {
@@ -372,6 +391,7 @@
 
   function tick() {
     if (!state) return;
+    fit();
     if (scene === "starting") renderStarting(state);
     if (scene === "brb") renderBrb(state);
     if (scene === "live") updateNowProgress();
