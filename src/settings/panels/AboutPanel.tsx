@@ -4,19 +4,16 @@ import { Card } from "../ui";
 interface Props {
   t: (k: keyof Dict) => string;
   version: string;
-  platform: string;
   configPath: string;
 }
 
-export default function AboutPanel({ t, version, platform, configPath }: Props) {
+export default function AboutPanel({ t, version, configPath }: Props) {
   return (
     <div className="panel">
       <Card title={t("about.title")}>
         <div className="about-grid">
           <span>{t("about.version")}</span>
           <span className="mono">{version}</span>
-          <span>{t("about.platform")}</span>
-          <span className="mono">{platform}</span>
           <span>{t("about.config")}</span>
           <span className="mono break">{configPath}</span>
           <span>{t("about.packFormat")}</span>

@@ -13,7 +13,6 @@ export const DEFAULT_HOTKEYS: HotkeySettings = {
   toggleWindow: "CommandOrControl+Alt+H",
   toggleMic: "CommandOrControl+Alt+M",
   nextCharacter: "CommandOrControl+Alt+C",
-  toggleChroma: "CommandOrControl+Alt+K",
   nextEmotion: "CommandOrControl+Alt+E",
   reloadPack: "CommandOrControl+Alt+R",
 };
@@ -22,7 +21,6 @@ const ACTIONS: { key: keyof HotkeySettings; label: keyof Dict }[] = [
   { key: "toggleWindow", label: "hotkeys.toggleWindow" },
   { key: "toggleMic", label: "hotkeys.toggleMic" },
   { key: "nextCharacter", label: "hotkeys.nextCharacter" },
-  { key: "toggleChroma", label: "hotkeys.toggleChroma" },
   { key: "nextEmotion", label: "hotkeys.nextEmotion" },
   { key: "reloadPack", label: "hotkeys.reloadPack" },
 ];

@@ -1,12 +1,12 @@
+use crate::core::Core;
 use crate::model::Settings;
 use crate::util::lock;
-use crate::AppState;
 use std::str::FromStr;
 use std::sync::atomic::Ordering;
 use tauri::AppHandle;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut};
 
-pub fn register(app: &AppHandle, settings: &Settings, state: &AppState) -> bool {
+pub fn register(app: &AppHandle, settings: &Settings, core: &Core) -> bool {
     let shortcuts = app.global_shortcut();
     let _ = shortcuts.unregister_all();
 
@@ -14,7 +14,6 @@ pub fn register(app: &AppHandle, settings: &Settings, state: &AppState) -> bool 
         (&settings.hotkeys.toggle_window, "toggle_window"),
         (&settings.hotkeys.toggle_mic, "toggle_mic"),
         (&settings.hotkeys.next_character, "next_character"),
-        (&settings.hotkeys.toggle_chroma, "toggle_chroma"),
         (&settings.hotkeys.next_emotion, "next_emotion"),
         (&settings.hotkeys.reload_pack, "reload_pack"),
     ];
@@ -35,7 +34,7 @@ pub fn register(app: &AppHandle, settings: &Settings, state: &AppState) -> bool 
     }
 
     let ok = !map.is_empty();
-    *lock(&state.hotkey_map) = map;
-    state.hotkeys_available.store(ok, Ordering::Relaxed);
+    *lock(&core.hotkey_map) = map;
+    core.hotkeys_available.store(ok, Ordering::Relaxed);
     ok
 }

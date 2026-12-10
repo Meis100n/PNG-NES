@@ -12,6 +12,7 @@ interface Props {
   update: (fn: (s: Settings) => Settings) => void;
   onReload: () => void;
   onSetPack: (id: string) => void;
+  packSrc: (relative: string) => string;
 }
 
 export default function CharacterPanel({
@@ -23,6 +24,7 @@ export default function CharacterPanel({
   update,
   onReload,
   onSetPack,
+  packSrc,
 }: Props) {
   if (!pack) {
     return (
@@ -55,11 +57,12 @@ export default function CharacterPanel({
       >
         <div className="pack-head">
           <div className="pack-avatar">
-            {pack.emotions[0] && <img src={pack.emotions[0].idle} alt="" />}
+            {pack.emotions[0] && <img src={packSrc(pack.emotions[0].idle)} alt="" />}
           </div>
           <div className="pack-meta">
             <strong>{pack.name}</strong>
-            <span className="mono muted-text">{pack.source}</span>
+            <span className="hint">{t("character.packPath")}</span>
+            <span className="mono muted-text break">{pack.source}</span>
             <span className="hint">
               {pack.canvas.width}×{pack.canvas.height} · {pack.emotions.length}{" "}
               {t("character.emotions").toLowerCase()}
@@ -80,7 +83,7 @@ export default function CharacterPanel({
                 onClick={() => update((s) => ({ ...s, emotion: emotion.key }))}
               >
                 <div className="emotion-thumb">
-                  <img src={emotion.idle} alt={localized(emotion.name, lang, emotion.key)} />
+                  <img src={packSrc(emotion.idle)} alt={localized(emotion.name, lang, emotion.key)} />
                 </div>
                 <div className="emotion-label">
                   <span>{localized(emotion.name, lang, emotion.key)}</span>

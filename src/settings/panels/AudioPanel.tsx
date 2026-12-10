@@ -1,12 +1,12 @@
 import type { Dict } from "../../lib/i18n";
-import type { MicStatus, Settings } from "../../lib/types";
+import type { Settings } from "../../lib/types";
 import { Card, Field, NumberInput, Range, Spinner, Toggle } from "../ui";
 
 interface Props {
   settings: Settings;
   devices: string[];
   level: number;
-  micStatus: MicStatus | null;
+  micError: string | null;
   calibrating: boolean;
   t: (k: keyof Dict) => string;
   update: (fn: (s: Settings) => Settings) => void;
@@ -21,7 +21,7 @@ export default function AudioPanel({
   settings,
   devices,
   level,
-  micStatus,
+  micError,
   calibrating,
   t,
   update,
@@ -75,9 +75,9 @@ export default function AudioPanel({
           </Field>
         </div>
 
-        {micStatus && !micStatus.ok && (
+        {micError && (
           <div className="banner error">
-            {t("audio.deviceError")}: {micStatus.message}
+            {t("audio.deviceError")}: {micError}
           </div>
         )}
 

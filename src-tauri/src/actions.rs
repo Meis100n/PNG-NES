@@ -1,14 +1,16 @@
+use crate::core::Core;
 use crate::util::lock;
-use crate::{window, AppState};
+use crate::window;
+use std::sync::Arc;
 use tauri::{AppHandle, Manager};
 use tauri_plugin_global_shortcut::Shortcut;
 
 pub fn on_hotkey(app: &AppHandle, shortcut: &Shortcut) {
-    let Some(state) = app.try_state::<AppState>() else {
+    let Some(core) = app.try_state::<Arc<Core>>() else {
         return;
     };
     let normalized = shortcut.to_string();
-    let action = lock(&state.hotkey_map)
+    let action = lock(&core.hotkey_map)
         .iter()
         .find(|(value, _)| value == &normalized)
         .map(|(_, action)| action.clone());
@@ -20,32 +22,20 @@ pub fn on_hotkey(app: &AppHandle, shortcut: &Shortcut) {
 }
 
 pub fn on_menu(app: &AppHandle, id: &str) {
-    let result = if let Some(emotion) = id.strip_prefix("emotion:") {
-        with_state(app, |state| state.set_emotion_key(app, emotion).map(|_| ()))
-    } else if let Some(pack_id) = id.strip_prefix("pack:") {
-        with_state(app, |state| state.load_pack_id(app, pack_id).map(|_| ()))
-    } else {
-        match id {
-            "toggle" => window::toggle_character(app).map(|_| ()),
-            "mic" => with_state(app, |state| state.toggle_mic(app)),
-            "chroma" => with_state(app, |state| state.toggle_chroma(app)),
-            "aot" => with_state(app, |state| {
-                state.update_settings(app, |s| {
-                    s.window.always_on_top = !s.window.always_on_top;
-                })?;
-                Ok(())
-            }),
-            "settings" => {
-                window::open_settings(app);
-                Ok(())
-            }
-            "reload" => with_state(app, |state| state.reload_pack(app).map(|_| ())),
-            "quit" => {
-                app.exit(0);
-                Ok(())
-            }
-            _ => Ok(()),
+    let result = match id {
+        "open" | "settings" => {
+            window::show_main(app);
+            Ok(())
         }
+        "mic" => with_core(app, |core| core.toggle_mic(app)),
+        "next_emotion" => with_core(app, |core| core.next_emotion(app)),
+        "next_character" => with_core(app, |core| core.next_character(app)),
+        "reload" => with_core(app, |core| core.reload_pack(app).map(|_| ())),
+        "quit" => {
+            app.exit(0);
+            Ok(())
+        }
+        _ => Ok(()),
     };
     if let Err(err) = result {
         eprintln!("[png-nes] menu {id}: {err}");
@@ -54,54 +44,50 @@ pub fn on_menu(app: &AppHandle, id: &str) {
 
 pub fn handle_cli(app: &AppHandle, args: &[String]) {
     let Some(command) = args.first().map(String::as_str) else {
-        window::open_settings(app);
+        window::show_main(app);
         return;
     };
     let result = match command {
-        "toggle" => window::toggle_character(app).map(|_| ()),
+        "toggle" => window::toggle_main(app).map(|_| ()),
         "show" => {
-            window::show_character(app);
+            window::show_main(app);
             Ok(())
         }
         "hide" => {
-            window::hide_character(app);
+            window::hide_main(app);
+            Ok(())
+        }
+        "settings" => {
+            window::show_main(app);
             Ok(())
         }
         "mic" => match args.get(1).map(String::as_str) {
-            Some("on") => with_state(app, |state| {
-                state
-                    .update_settings(app, |s| s.mic_enabled = true)
+            Some("on") => with_core(app, |core| {
+                core.update_settings(app, |s| s.mic_enabled = true)
                     .map(|_| ())
             }),
-            Some("off") => with_state(app, |state| {
-                state
-                    .update_settings(app, |s| s.mic_enabled = false)
+            Some("off") => with_core(app, |core| {
+                core.update_settings(app, |s| s.mic_enabled = false)
                     .map(|_| ())
             }),
-            _ => with_state(app, |state| state.toggle_mic(app)),
+            _ => with_core(app, |core| core.toggle_mic(app)),
         },
         "threshold" => match args.get(1).and_then(|v| v.parse::<f32>().ok()) {
-            Some(db) => with_state(app, |state| {
-                state
-                    .update_settings(app, |s| s.audio.threshold_db = db)
+            Some(db) => with_core(app, |core| {
+                core.update_settings(app, |s| s.audio.threshold_db = db)
                     .map(|_| ())
             }),
             None => Err("usage: png-nes threshold -30".into()),
         },
-        "chromakey" | "chroma" => with_state(app, |state| state.toggle_chroma(app)),
-        "settings" => {
-            window::open_settings(app);
-            Ok(())
-        }
-        "reload" => with_state(app, |state| state.reload_pack(app).map(|_| ())),
-        "calibrate" => with_state(app, |state| state.calibrate(app, 3000).map(|_| ())),
+        "calibrate" => with_core(app, |core| core.calibrate(app, 3000).map(|_| ())),
+        "reload" => with_core(app, |core| core.reload_pack(app).map(|_| ())),
         "emotion" => match args.get(1).map(String::as_str) {
-            Some("next") | None => with_state(app, |state| state.next_emotion(app)),
-            Some(key) => with_state(app, |state| state.set_emotion_key(app, key).map(|_| ())),
+            Some("next") | None => with_core(app, |core| core.next_emotion(app)),
+            Some(key) => with_core(app, |core| core.set_emotion_key(app, key).map(|_| ())),
         },
         "character" | "pack" => match args.get(1).map(String::as_str) {
-            Some("next") | None => with_state(app, |state| state.next_character(app)),
-            Some(id) => with_state(app, |state| state.load_pack_id(app, id).map(|_| ())),
+            Some("next") | None => with_core(app, |core| core.next_character(app)),
+            Some(id) => with_core(app, |core| core.load_pack_id(app, id).map(|_| ())),
         },
         "quit" => {
             app.exit(0);
@@ -116,22 +102,21 @@ pub fn handle_cli(app: &AppHandle, args: &[String]) {
 
 fn dispatch(app: &AppHandle, action: &str) -> Result<(), String> {
     match action {
-        "toggle_window" => window::toggle_character(app).map(|_| ()),
-        "toggle_mic" => with_state(app, |state| state.toggle_mic(app)),
-        "next_character" => with_state(app, |state| state.next_character(app)),
-        "toggle_chroma" => with_state(app, |state| state.toggle_chroma(app)),
-        "next_emotion" => with_state(app, |state| state.next_emotion(app)),
-        "reload_pack" => with_state(app, |state| state.reload_pack(app).map(|_| ())),
+        "toggle_window" => window::toggle_main(app).map(|_| ()),
+        "toggle_mic" => with_core(app, |core| core.toggle_mic(app)),
+        "next_character" => with_core(app, |core| core.next_character(app)),
+        "next_emotion" => with_core(app, |core| core.next_emotion(app)),
+        "reload_pack" => with_core(app, |core| core.reload_pack(app).map(|_| ())),
         other => Err(format!("unknown action: {other}")),
     }
 }
 
-fn with_state<F>(app: &AppHandle, f: F) -> Result<(), String>
+fn with_core<F>(app: &AppHandle, f: F) -> Result<(), String>
 where
-    F: FnOnce(&AppState) -> Result<(), String>,
+    F: FnOnce(&Core) -> Result<(), String>,
 {
-    let Some(state) = app.try_state::<AppState>() else {
+    let Some(core) = app.try_state::<Arc<Core>>() else {
         return Err("app is not ready yet".into());
     };
-    f(&state)
+    f(&core)
 }

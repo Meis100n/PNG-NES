@@ -2,25 +2,18 @@
 
 PNG-NES работает на niri как обычное Wayland-приложение. Пара особенностей:
 
-- always-on-top и click-through композитор не поддерживает — это ожидаемо;
-- глобальные хоткеи могут не работать, используй CLI-команды;
-- окно настроек по умолчанию тайлится; можно сделать его плавающим правилом.
+- глобальные хоткеи могут не работать — используй CLI-команды;
+- окно панели по умолчанию тайлится; можно сделать его плавающим правилом;
+- отдельного окна персонажа больше нет — персонаж рендерится в OBS Browser Source.
 
-## Правила окон
+## Правило окна
 
 ```kdl
-// Настройки — плавающее окно 980×720
+// Панель управления — плавающее окно 1280×860
 window-rule {
-    match app-id="png-nes" title="PNG-NES — Настройки"
+    match app-id="png-nes" title="PNG-NES — Overlay"
     open-floating true
-    default-column-width { fixed 980; }
-}
-
-// Персонаж — плавающее окно 512×512
-window-rule {
-    match app-id="png-nes" title="^PNG-NES$"
-    open-floating true
-    default-column-width { fixed 512; }
+    default-column-width { fixed 1280; }
 }
 ```
 
@@ -37,7 +30,6 @@ binds {
     Mod+Alt+H { spawn "png-nes" "toggle"; }
     Mod+Alt+M { spawn "png-nes" "mic"; }
     Mod+Alt+C { spawn "png-nes" "character" "next"; }
-    Mod+Alt+K { spawn "png-nes" "chromakey"; }
     Mod+Alt+E { spawn "png-nes" "emotion" "next"; }
     Mod+Alt+R { spawn "png-nes" "reload"; }
 }
@@ -47,14 +39,14 @@ binds {
 
 ## OBS
 
-niri поддерживает screencast через xdg-desktop-portal. Для OBS:
+OBS подключает оверлей как **Browser Source**:
 
-```bash
-systemctl --user start xdg-desktop-portal xdg-desktop-portal-gnome
-```
+1. Запусти PNG-NES.
+2. Открой вкладку **OBS** и скопируй URL сцены.
+3. В OBS добавь источник **Браузер**, ширина `1920`, высота `1080`, прозрачный фон.
 
-Затем в OBS добавь **Window Capture (PipeWire)** и выбери окно `PNG-NES`. Хромакей надёжнее прозрачности.
+Если источник пустой на Wayland/AMD, выключи `BrowserHWAccel` в `~/.config/obs-studio/global.ini`. Подробнее: [obs.md](obs.md).
 
 ## Позиция окна
 
-На Wayland приложение не может читать глобальные координаты окна, поэтому позиция не сохраняется. Композитор сам решает, где разместить окно. На Windows и X11 позиция сохраняется.
+Панель — обычное окно приложения. Композитор сам решает, где её разместить; отдельная позиция персонажа больше не сохраняется, потому что персонаж живёт в оверлее.

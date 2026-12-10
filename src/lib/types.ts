@@ -1,5 +1,7 @@
 export type Language = "auto" | "ru" | "en";
-export type WindowMode = "transparent" | "chromakey" | "solid";
+export type Scene = "live" | "starting" | "brb" | "ending";
+export type Tab = Scene | "character" | "audio" | "chat" | "now" | "hotkeys" | "profiles" | "obs" | "about";
+export type GraphicsMode = "css" | "svg";
 
 export interface AudioSettings {
   device: string | null;
@@ -11,38 +13,90 @@ export interface AudioSettings {
   shoutEnabled: boolean;
 }
 
-export interface WindowSettings {
-  mode: WindowMode;
-  chromaColor: string;
-  solidColor: string;
-  width: number;
-  height: number;
-  scale: number;
-  alwaysOnTop: boolean;
-  clickThrough: boolean;
+export interface CharacterSettings {
   breathing: boolean;
   breathingPeriodMs: number;
-  x: number | null;
-  y: number | null;
+  scale: number;
+}
+
+export interface ChatSettings {
+  channel: string;
+  enabled: boolean;
+  maxMessages: number;
+}
+
+export interface NowPlayingSettings {
+  enabled: boolean;
+  token: string;
+}
+
+export interface ZoneSettings {
+  enabled: boolean;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface LiveSettings {
+  title: string;
+  subtitle: string;
+}
+
+export interface StartingSettings {
+  title: string;
+  subtitle: string;
+  startsAt: string;
+  message: string;
+}
+
+export interface BrbSettings {
+  title: string;
+  message: string;
+  durationMin: number;
+}
+
+export interface EndingSettings {
+  title: string;
+  message: string;
+}
+
+export interface Social {
+  label: string;
+  url: string;
+}
+
+export interface OverlaySettings {
+  accent: string;
+  graphicsMode: GraphicsMode;
+  zone: ZoneSettings;
+  live: LiveSettings;
+  starting: StartingSettings;
+  brb: BrbSettings;
+  ending: EndingSettings;
+  socials: Social[];
 }
 
 export interface HotkeySettings {
   toggleWindow: string;
   toggleMic: string;
   nextCharacter: string;
-  toggleChroma: string;
   nextEmotion: string;
   reloadPack: string;
 }
 
 export interface Settings {
+  schema: number;
   language: Language;
-  uiGraphics: "css" | "svg";
+  uiGraphics: GraphicsMode;
   pack: string;
   emotion: string;
   micEnabled: boolean;
   audio: AudioSettings;
-  window: WindowSettings;
+  character: CharacterSettings;
+  chat: ChatSettings;
+  nowPlaying: NowPlayingSettings;
+  overlay: OverlaySettings;
   hotkeys: HotkeySettings;
 }
 
@@ -87,27 +141,54 @@ export interface PackSummary {
   path: string;
 }
 
-export interface Bootstrap {
-  settings: Settings;
-  pack: Pack | null;
-  devices: string[];
-  packs: PackSummary[];
-  platform: string;
-  version: string;
-  firstRun: boolean;
-  hotkeysAvailable: boolean;
-  configPath: string;
+export interface ChatMessage {
+  id: number;
+  user: string;
+  color: string;
+  text: string;
+  ts: number;
 }
 
-export interface EngineState {
+export interface NowPlaying {
+  playing: boolean;
+  title: string;
+  artist: string;
+  cover: string;
+  durationMs: number;
+  positionMs: number;
+  fetchedAt: number;
+}
+
+export interface VoiceState {
   talking: boolean;
   shout: boolean;
   level: number;
+  micEnabled: boolean;
 }
 
 export interface MicStatus {
   ok: boolean;
   message: string;
+}
+
+export interface ControlState {
+  settings: Settings;
+  pack: Pack | null;
+  packs: PackSummary[];
+  devices: string[];
+  voice: VoiceState;
+  micError: string | null;
+  chat: ChatMessage[];
+  chatConnected: boolean;
+  nowPlaying: NowPlaying;
+  nowError: string | null;
+  brbEndsAt: number | null;
+  overlayUrl: string;
+  port: number;
+  serverError: string | null;
+  hotkeysAvailable: boolean;
+  version: string;
+  configPath: string;
 }
 
 export interface ProfileInfo {

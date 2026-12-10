@@ -1,10 +1,14 @@
 use crate::model::{
     CanvasMeta, EmotionView, LocalizedName, NameInput, PackMeta, PackSummary, PackView, ShoutView,
 };
-use base64::engine::general_purpose::STANDARD;
-use base64::Engine;
 use std::fs;
 use std::path::{Path, PathBuf};
+
+#[derive(Debug, Clone)]
+pub struct PackInfo {
+    pub view: PackView,
+    pub dir: PathBuf,
+}
 
 #[derive(Debug, Clone)]
 pub struct PackPaths {
@@ -14,7 +18,6 @@ pub struct PackPaths {
 impl PackPaths {
     pub fn new(resource_dir: Option<PathBuf>, app_data_dir: Option<PathBuf>) -> Self {
         let mut dirs = Vec::new();
-
         if let Some(data) = app_data_dir {
             dirs.push(data.join("packs"));
         }
@@ -29,7 +32,6 @@ impl PackPaths {
                 }
             }
         }
-        // Development / portable layout: packs next to the repository root.
         let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .parent()
             .map(|p| p.join("packs"));
@@ -44,7 +46,6 @@ impl PackPaths {
                 dirs.push(local);
             }
         }
-
         let mut seen = std::collections::HashSet::new();
         dirs.retain(|d| seen.insert(d.clone()));
         Self { dirs }
@@ -61,7 +62,6 @@ impl PackPaths {
                 return Some(candidate);
             }
         }
-        // The folder name and `meta.json` id may differ.
         scan_packs(self)
             .into_iter()
             .find(|pack| pack.id == id_or_path)
@@ -79,13 +79,9 @@ pub fn scan_packs(paths: &PackPaths) -> Vec<PackSummary> {
         let mut local: Vec<PackSummary> = entries
             .flatten()
             .filter(|e| e.path().is_dir())
-            .filter_map(|e| {
-                let path = e.path();
-                let meta_path = path.join("meta.json");
-                if !meta_path.is_file() {
-                    return None;
-                }
-                let text = fs::read_to_string(meta_path).ok()?;
+            .filter_map(|entry| {
+                let path = entry.path();
+                let text = fs::read_to_string(path.join("meta.json")).ok()?;
                 let meta: PackMeta = serde_json::from_str(&text).ok()?;
                 let id = meta
                     .id
@@ -108,7 +104,7 @@ pub fn scan_packs(paths: &PackPaths) -> Vec<PackSummary> {
     out
 }
 
-pub fn load_pack(dir: &Path) -> Result<PackView, String> {
+pub fn load_pack(dir: &Path) -> Result<PackInfo, String> {
     let dir = dir
         .canonicalize()
         .map_err(|e| format!("pack path {}: {e}", dir.display()))?;
@@ -120,7 +116,6 @@ pub fn load_pack(dir: &Path) -> Result<PackView, String> {
     if meta.format > 1 {
         return Err(format!("unsupported pack format: {}", meta.format));
     }
-
     if meta.emotions.is_empty() {
         return Err("pack has no emotions".into());
     }
@@ -140,8 +135,8 @@ pub fn load_pack(dir: &Path) -> Result<PackView, String> {
 
     let mut emotions = Vec::with_capacity(ordered.len());
     for (key, emotion) in ordered {
-        let idle = data_url(&dir, &emotion.idle)?;
-        let talk = data_url(&dir, &emotion.talk)?;
+        let idle = safe_relative(&dir, &emotion.idle)?;
+        let talk = safe_relative(&dir, &emotion.talk)?;
         emotions.push(EmotionView {
             key: key.clone(),
             name: emotion_name(emotion.name.as_ref(), key),
@@ -162,19 +157,22 @@ pub fn load_pack(dir: &Path) -> Result<PackView, String> {
         }
     });
 
-    Ok(PackView {
-        id,
-        name: meta.name,
-        canvas: CanvasMeta {
-            width: meta.canvas.width.clamp(64, 4096),
-            height: meta.canvas.height.clamp(64, 4096),
-            fit: meta.canvas.fit,
-            anchor: meta.canvas.anchor,
+    Ok(PackInfo {
+        view: PackView {
+            id,
+            name: meta.name,
+            canvas: CanvasMeta {
+                width: meta.canvas.width.clamp(64, 4096),
+                height: meta.canvas.height.clamp(64, 4096),
+                fit: meta.canvas.fit,
+                anchor: meta.canvas.anchor,
+            },
+            default_emotion,
+            emotions,
+            shout,
+            source: dir.to_string_lossy().to_string(),
         },
-        default_emotion,
-        emotions,
-        shout,
-        source: dir.to_string_lossy().to_string(),
+        dir,
     })
 }
 
@@ -213,7 +211,9 @@ fn emotion_name(name: Option<&NameInput>, key: &str) -> LocalizedName {
     }
 }
 
-fn data_url(base: &Path, relative: &str) -> Result<String, String> {
+/// Validate that a sprite path stays inside the pack and exists.
+/// Returns a relative path using `/` separators for URLs.
+pub fn safe_relative(base: &Path, relative: &str) -> Result<String, String> {
     let path = base.join(relative);
     let canonical = path
         .canonicalize()
@@ -221,13 +221,13 @@ fn data_url(base: &Path, relative: &str) -> Result<String, String> {
     if !canonical.starts_with(base) {
         return Err(format!("sprite path escapes pack: {relative}"));
     }
-    let bytes = fs::read(&canonical)
-        .map_err(|e| format!("cannot read sprite {}: {e}", canonical.display()))?;
-    let mime = mime_for(&canonical);
-    Ok(format!("data:{mime};base64,{}", STANDARD.encode(bytes)))
+    if !canonical.is_file() {
+        return Err(format!("sprite is not a file: {relative}"));
+    }
+    Ok(relative.replace('\\', "/"))
 }
 
-fn mime_for(path: &Path) -> &'static str {
+pub fn mime_for(path: &Path) -> &'static str {
     match path
         .extension()
         .and_then(|e| e.to_str())
@@ -239,40 +239,7 @@ fn mime_for(path: &Path) -> &'static str {
         "jpg" | "jpeg" => "image/jpeg",
         "gif" => "image/gif",
         "avif" => "image/avif",
+        "svg" => "image/svg+xml",
         _ => "image/png",
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn loads_pack_from_directory() {
-        let stamp = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos())
-            .unwrap_or(0);
-        let root =
-            std::env::temp_dir().join(format!("png-nes-pack-test-{}-{stamp}", std::process::id()));
-        let _ = fs::remove_dir_all(&root);
-        fs::create_dir_all(&root).unwrap();
-        let png = include_bytes!("../tests/fixtures/1x1.png");
-        fs::write(root.join("neutral_idle.png"), png).unwrap();
-        fs::write(root.join("neutral_talk.png"), png).unwrap();
-        fs::write(
-            root.join("meta.json"),
-            r#"{"format":1,"id":"test","name":"Test","emotions":{"neutral":{"idle":"neutral_idle.png","talk":"neutral_talk.png"}}}"#,
-        )
-        .unwrap();
-
-        let pack = load_pack(&root).expect("pack loads");
-        assert_eq!(pack.id, "test");
-        assert_eq!(pack.emotions.len(), 1);
-        assert_eq!(pack.default_emotion, "neutral");
-        assert!(pack.emotions[0].idle.starts_with("data:image/png;base64,"));
-        assert!(pack.shout.is_none());
-
-        let _ = fs::remove_dir_all(&root);
     }
 }

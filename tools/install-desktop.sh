@@ -34,14 +34,14 @@ Name=PNG-NES
 Name[ru]=PNG-NES
 GenericName=PNGtuber overlay
 GenericName[ru]=PNGtuber-оверлей
-Comment=PNGtuber character overlay with microphone-driven frames
-Comment[ru]=PNGtuber-персонаж, который реагирует на микрофон
+Comment=PNGtuber and stream overlay for OBS: character, chat, scenes
+Comment[ru]=PNGtuber и стрим-оверлей для OBS: персонаж, чат, сцены
 Exec=${LAUNCHER}
 TryExec=${LAUNCHER}
 Icon=png-nes
 Terminal=false
 Categories=AudioVideo;Audio;
-Keywords=pngtuber;vtuber;avatar;obs;stream;микрофон;
+Keywords=pngtuber;vtuber;avatar;obs;stream;overlay;twitch;микрофон;
 StartupNotify=false
 StartupWMClass=png-nes
 Actions=Settings;Toggle;
@@ -52,8 +52,8 @@ Name[ru]=Настройки
 Exec=${LAUNCHER} settings
 
 [Desktop Action Toggle]
-Name=Show/Hide character
-Name[ru]=Показать/скрыть персонажа
+Name=Show/Hide panel
+Name[ru]=Показать/скрыть панель
 Exec=${LAUNCHER} toggle
 EOF
 chmod 0644 "$APPS_DIR/png-nes.desktop"

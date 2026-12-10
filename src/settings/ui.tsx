@@ -251,3 +251,57 @@ export function Empty({ title, hint }: { title: string; hint?: string }) {
 export function Spinner() {
   return <span className="spinner" aria-hidden />;
 }
+
+export function CopyField({
+  value,
+  label = "Скопировать",
+  copiedLabel = "Скопировано",
+}: {
+  value: string;
+  label?: string;
+  copiedLabel?: string;
+}) {
+  const [copied, setCopied] = useState(false);
+
+  const copy = async () => {
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = value;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1500);
+  };
+
+  return (
+    <div className="row">
+      <input
+        className="input mono"
+        readOnly
+        value={value}
+        onFocus={(e) => e.target.select()}
+      />
+      <button type="button" className="btn" onClick={copy} disabled={!value}>
+        {copied ? copiedLabel : label}
+      </button>
+    </div>
+  );
+}
+
+export function Pill({
+  children,
+  tone = "muted",
+}: {
+  children: ReactNode;
+  tone?: "muted" | "ok" | "warn" | "accent" | "danger";
+}) {
+  return <span className={`pill ${tone}`}>{children}</span>;
+}

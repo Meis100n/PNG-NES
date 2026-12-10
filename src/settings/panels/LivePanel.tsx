@@ -1,0 +1,215 @@
+import type { Dict } from "../../lib/i18n";
+import type { GraphicsMode, Settings } from "../../lib/types";
+import {
+  Card,
+  ColorField,
+  Field,
+  NumberInput,
+  Range,
+  Segmented,
+  Toggle,
+} from "../ui";
+
+interface Props {
+  settings: Settings;
+  t: (k: keyof Dict) => string;
+  update: (fn: (s: Settings) => Settings) => void;
+}
+
+export default function LivePanel({ settings, t, update }: Props) {
+  const overlay = settings.overlay;
+  const zone = overlay.zone;
+  const character = settings.character;
+  const setOverlay = (patch: Partial<typeof overlay>) =>
+    update((s) => ({ ...s, overlay: { ...s.overlay, ...patch } }));
+  const setZone = (patch: Partial<typeof zone>) =>
+    setOverlay({ zone: { ...zone, ...patch } });
+  const setCharacter = (patch: Partial<typeof character>) =>
+    update((s) => ({ ...s, character: { ...s.character, ...patch } }));
+
+  return (
+    <div className="panel">
+      <Card title={t("live.title")} hint={t("live.hint")}>
+        <div className="grid-two">
+          <Field label={t("live.titleField")}>
+            <input
+              className="input"
+              value={overlay.live.title}
+              onChange={(e) =>
+                setOverlay({ live: { ...overlay.live, title: e.target.value } })
+              }
+            />
+          </Field>
+          <Field label={t("live.subtitle")}>
+            <input
+              className="input"
+              value={overlay.live.subtitle}
+              onChange={(e) =>
+                setOverlay({ live: { ...overlay.live, subtitle: e.target.value } })
+              }
+            />
+          </Field>
+        </div>
+      </Card>
+
+      <Card title={t("live.zone")} hint={t("live.zoneHint")}>
+        <div className="row between">
+          <span className={`pill ${zone.enabled ? "accent" : "muted"}`}>
+            {t("live.frame")}: {zone.enabled ? t("common.on") : t("common.off")}
+          </span>
+          <Toggle
+            checked={zone.enabled}
+            onChange={(enabled) => setZone({ enabled })}
+            label={t("live.frame")}
+          />
+        </div>
+        <div className="grid-four">
+          <Field label="X">
+            <NumberInput
+              value={zone.x}
+              min={0}
+              max={1920}
+              onChange={(x) => setZone({ x })}
+            />
+          </Field>
+          <Field label="Y">
+            <NumberInput
+              value={zone.y}
+              min={0}
+              max={1080}
+              onChange={(y) => setZone({ y })}
+            />
+          </Field>
+          <Field label="W">
+            <NumberInput
+              value={zone.width}
+              min={100}
+              max={1920}
+              onChange={(width) => setZone({ width })}
+            />
+          </Field>
+          <Field label="H">
+            <NumberInput
+              value={zone.height}
+              min={100}
+              max={1080}
+              onChange={(height) => setZone({ height })}
+            />
+          </Field>
+        </div>
+        <div className="grid-two">
+          <Field label={t("live.scale")}>
+            <Range
+              value={character.scale}
+              min={0.5}
+              max={2}
+              step={0.01}
+              onChange={(scale) => setCharacter({ scale })}
+            />
+          </Field>
+          <Field label={t("live.breathing")}>
+            <div className="row between">
+              <span className={`pill ${character.breathing ? "accent" : "muted"}`}>
+                {character.breathing ? t("common.on") : t("common.off")}
+              </span>
+              <Toggle
+                checked={character.breathing}
+                onChange={(breathing) => setCharacter({ breathing })}
+                label={t("live.breathing")}
+              />
+            </div>
+          </Field>
+        </div>
+        <Field label={t("live.breathingPeriod")}>
+          <NumberInput
+            value={character.breathingPeriodMs}
+            min={1500}
+            max={8000}
+            step={100}
+            onChange={(breathingPeriodMs) => setCharacter({ breathingPeriodMs })}
+          />
+        </Field>
+      </Card>
+
+      <Card title={t("live.socials")} hint={t("live.socialsHint")}>
+        <div className="social-editor">
+          {overlay.socials.map((social, index) => (
+            <div className="social-row" key={index}>
+              <input
+                className="input social-label"
+                value={social.label}
+                placeholder={t("live.socialLabel")}
+                onChange={(e) =>
+                  setOverlay({
+                    socials: overlay.socials.map((item, i) =>
+                      i === index ? { ...item, label: e.target.value } : item,
+                    ),
+                  })
+                }
+              />
+              <input
+                className="input"
+                value={social.url}
+                placeholder={t("live.socialUrl")}
+                onChange={(e) =>
+                  setOverlay({
+                    socials: overlay.socials.map((item, i) =>
+                      i === index ? { ...item, url: e.target.value } : item,
+                    ),
+                  })
+                }
+              />
+            </div>
+          ))}
+        </div>
+        <div className="row">
+          <button
+            type="button"
+            className="btn ghost"
+            onClick={() =>
+              setOverlay({
+                socials: [...overlay.socials, { label: "", url: "" }],
+              })
+            }
+          >
+            {t("live.addSocial")}
+          </button>
+        </div>
+      </Card>
+
+      <Card title={t("live.accent")} hint={t("live.accentHint")}>
+        <Field label={t("live.accent")}>
+          <ColorField
+            value={overlay.accent}
+            onChange={(accent) => setOverlay({ accent })}
+          />
+        </Field>
+      </Card>
+
+      <Card title={t("live.graphics")} hint={t("live.graphicsHint")}>
+        <div className="grid-two">
+          <Field label={t("live.overlayGraphics")}>
+            <Segmented<GraphicsMode>
+              value={overlay.graphicsMode}
+              options={[
+                { value: "css", label: "CSS" },
+                { value: "svg", label: "SVG" },
+              ]}
+              onChange={(graphicsMode) => setOverlay({ graphicsMode })}
+            />
+          </Field>
+          <Field label={t("live.uiGraphics")}>
+            <Segmented<GraphicsMode>
+              value={settings.uiGraphics}
+              options={[
+                { value: "css", label: "CSS" },
+                { value: "svg", label: "SVG" },
+              ]}
+              onChange={(uiGraphics) => update((s) => ({ ...s, uiGraphics }))}
+            />
+          </Field>
+        </div>
+      </Card>
+    </div>
+  );
+}

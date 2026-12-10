@@ -19,7 +19,6 @@ pub enum AudioCmd {
         device: Option<String>,
         enabled: bool,
     },
-    Shutdown,
 }
 
 pub struct AudioHandle {
@@ -49,12 +48,6 @@ impl AudioHandle {
     pub fn configure(&self, device: Option<String>, enabled: bool) {
         if let Ok(tx) = self.tx.lock() {
             let _ = tx.send(AudioCmd::Configure { device, enabled });
-        }
-    }
-
-    pub fn shutdown(&self) {
-        if let Ok(tx) = self.tx.lock() {
-            let _ = tx.send(AudioCmd::Shutdown);
         }
     }
 }
@@ -109,7 +102,6 @@ fn audio_thread(
                     }
                 }
             }
-            Ok(AudioCmd::Shutdown) => break,
             Err(RecvTimeoutError::Timeout) => {
                 // The device may be busy right after startup (e.g. after a crash
                 // or another instance). Retry a few times without user action.

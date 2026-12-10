@@ -1,51 +1,19 @@
 use crate::actions;
-use crate::model::{LocalizedName, Settings};
-use crate::pack;
-use crate::util::lock;
+use crate::core::Core;
+use crate::model::Settings;
 use crate::window;
-use crate::AppState;
-use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
+use std::sync::Arc;
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager};
 
 struct Labels {
-    show_hide: &'static str,
+    open: &'static str,
     mic: &'static str,
-    chroma: &'static str,
-    aot: &'static str,
-    emotions: &'static str,
-    characters: &'static str,
-    settings: &'static str,
+    emotion: &'static str,
+    character: &'static str,
     reload: &'static str,
     quit: &'static str,
-}
-
-fn labels(lang: &str) -> Labels {
-    if lang == "ru" {
-        Labels {
-            show_hide: "Показать/скрыть",
-            mic: "Микрофон",
-            chroma: "Хромакей",
-            aot: "Поверх всех окон",
-            emotions: "Эмоции",
-            characters: "Персонажи",
-            settings: "Настройки…",
-            reload: "Перезагрузить пак",
-            quit: "Выход",
-        }
-    } else {
-        Labels {
-            show_hide: "Show/Hide",
-            mic: "Microphone",
-            chroma: "Chroma key",
-            aot: "Always on top",
-            emotions: "Emotions",
-            characters: "Characters",
-            settings: "Settings…",
-            reload: "Reload pack",
-            quit: "Quit",
-        }
-    }
 }
 
 fn lang(settings: &Settings) -> String {
@@ -66,26 +34,38 @@ fn lang(settings: &Settings) -> String {
     }
 }
 
-fn emotion_name(name: &LocalizedName, lang: &str) -> String {
+fn labels(lang: &str) -> Labels {
     if lang == "ru" {
-        name.ru.clone()
+        Labels {
+            open: "Открыть панель",
+            mic: "Микрофон",
+            emotion: "Следующая эмоция",
+            character: "Следующий персонаж",
+            reload: "Перезагрузить пак",
+            quit: "Выход",
+        }
     } else {
-        name.en.clone()
+        Labels {
+            open: "Open panel",
+            mic: "Microphone",
+            emotion: "Next emotion",
+            character: "Next character",
+            reload: "Reload pack",
+            quit: "Quit",
+        }
     }
 }
 
 pub fn rebuild(app: &AppHandle) -> Result<(), String> {
-    let Some(state) = app.try_state::<AppState>() else {
+    let Some(core) = app.try_state::<Arc<Core>>() else {
         return Ok(());
     };
-    let settings = lock(&state.settings).clone();
-    let pack = lock(&state.pack).clone();
+    let settings = core.settings_snapshot();
     let lang = lang(&settings);
     let text = labels(&lang);
 
-    let menu = Menu::new(app).map_err(|e| e.to_string())?;
-    let toggle = MenuItem::with_id(app, "toggle", text.show_hide, true, None::<&str>)
-        .map_err(|e| e.to_string())?;
+    let open =
+        MenuItem::with_id(app, "open", text.open, true, None::<&str>).map_err(|e| e.to_string())?;
     let mic = CheckMenuItem::with_id(
         app,
         "mic",
@@ -95,77 +75,23 @@ pub fn rebuild(app: &AppHandle) -> Result<(), String> {
         None::<&str>,
     )
     .map_err(|e| e.to_string())?;
-    let chroma = CheckMenuItem::with_id(
-        app,
-        "chroma",
-        text.chroma,
-        true,
-        settings.window.mode == "chromakey",
-        None::<&str>,
-    )
-    .map_err(|e| e.to_string())?;
-    let aot = CheckMenuItem::with_id(
-        app,
-        "aot",
-        text.aot,
-        true,
-        settings.window.always_on_top,
-        None::<&str>,
-    )
-    .map_err(|e| e.to_string())?;
-    let settings_item = MenuItem::with_id(app, "settings", text.settings, true, None::<&str>)
+    let emotion = MenuItem::with_id(app, "next_emotion", text.emotion, true, None::<&str>)
+        .map_err(|e| e.to_string())?;
+    let character = MenuItem::with_id(app, "next_character", text.character, true, None::<&str>)
         .map_err(|e| e.to_string())?;
     let reload = MenuItem::with_id(app, "reload", text.reload, true, None::<&str>)
         .map_err(|e| e.to_string())?;
     let quit =
         MenuItem::with_id(app, "quit", text.quit, true, None::<&str>).map_err(|e| e.to_string())?;
-    let sep1 = PredefinedMenuItem::separator(app).map_err(|e| e.to_string())?;
-    let sep2 = PredefinedMenuItem::separator(app).map_err(|e| e.to_string())?;
+    let separator = PredefinedMenuItem::separator(app).map_err(|e| e.to_string())?;
 
-    menu.append(&toggle).map_err(|e| e.to_string())?;
+    let menu = Menu::new(app).map_err(|e| e.to_string())?;
+    menu.append(&open).map_err(|e| e.to_string())?;
     menu.append(&mic).map_err(|e| e.to_string())?;
-    menu.append(&chroma).map_err(|e| e.to_string())?;
-    menu.append(&aot).map_err(|e| e.to_string())?;
-    menu.append(&sep1).map_err(|e| e.to_string())?;
-
-    if let Some(pack) = &pack {
-        let emotions = Submenu::new(app, text.emotions, true).map_err(|e| e.to_string())?;
-        for emotion in &pack.emotions {
-            let item = CheckMenuItem::with_id(
-                app,
-                format!("emotion:{}", emotion.key),
-                emotion_name(&emotion.name, &lang),
-                true,
-                settings.emotion == emotion.key,
-                None::<&str>,
-            )
-            .map_err(|e| e.to_string())?;
-            emotions.append(&item).map_err(|e| e.to_string())?;
-        }
-        menu.append(&emotions).map_err(|e| e.to_string())?;
-    }
-
-    let packs = pack::scan_packs(&state.paths);
-    if packs.len() > 1 {
-        let characters = Submenu::new(app, text.characters, true).map_err(|e| e.to_string())?;
-        for entry in &packs {
-            let item = CheckMenuItem::with_id(
-                app,
-                format!("pack:{}", entry.id),
-                &entry.name,
-                true,
-                settings.pack == entry.id,
-                None::<&str>,
-            )
-            .map_err(|e| e.to_string())?;
-            characters.append(&item).map_err(|e| e.to_string())?;
-        }
-        menu.append(&characters).map_err(|e| e.to_string())?;
-    }
-
-    menu.append(&sep2).map_err(|e| e.to_string())?;
-    menu.append(&settings_item).map_err(|e| e.to_string())?;
+    menu.append(&emotion).map_err(|e| e.to_string())?;
+    menu.append(&character).map_err(|e| e.to_string())?;
     menu.append(&reload).map_err(|e| e.to_string())?;
+    menu.append(&separator).map_err(|e| e.to_string())?;
     menu.append(&quit).map_err(|e| e.to_string())?;
 
     if let Some(tray) = app.tray_by_id("main") {
@@ -189,7 +115,7 @@ pub fn rebuild(app: &AppHandle) -> Result<(), String> {
                 ..
             } = event
             {
-                window::open_settings(tray.app_handle());
+                window::show_main(tray.app_handle());
             }
         })
         .build(app)

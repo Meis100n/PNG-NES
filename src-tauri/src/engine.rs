@@ -1,48 +1,18 @@
-use crate::model::{EngineState, Settings};
-use crate::util::lock;
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
-use std::sync::{Arc, Mutex};
+use crate::core::Core;
+use crate::model::VoiceState;
+use std::sync::atomic::Ordering;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter};
 
-pub struct Engine {
-    pub state: Arc<Mutex<EngineState>>,
-    pub stop: Arc<AtomicBool>,
+pub fn spawn(app: AppHandle, core: Arc<Core>) {
+    std::thread::Builder::new()
+        .name("png-nes-engine".into())
+        .spawn(move || run(app, core))
+        .ok();
 }
 
-impl Engine {
-    pub fn spawn(app: AppHandle, settings: Arc<Mutex<Settings>>, level: Arc<AtomicU32>) -> Self {
-        let state = Arc::new(Mutex::new(EngineState {
-            talking: false,
-            shout: false,
-            level: -90.0,
-        }));
-        let stop = Arc::new(AtomicBool::new(false));
-
-        let thread_state = state.clone();
-        let thread_stop = stop.clone();
-        std::thread::Builder::new()
-            .name("png-nes-engine".into())
-            .spawn(move || {
-                run(app, settings, level, thread_state, thread_stop);
-            })
-            .ok();
-
-        Self { state, stop }
-    }
-
-    pub fn snapshot(&self) -> EngineState {
-        *lock(&self.state)
-    }
-}
-
-fn run(
-    app: AppHandle,
-    settings: Arc<Mutex<Settings>>,
-    level: Arc<AtomicU32>,
-    state: Arc<Mutex<EngineState>>,
-    stop: Arc<AtomicBool>,
-) {
+fn run(app: AppHandle, core: Arc<Core>) {
     let tick = Duration::from_millis(33);
     let mut smooth = -90.0f32;
     let mut talking = false;
@@ -50,10 +20,11 @@ fn run(
     let mut last_voice = Instant::now();
     let mut last_shout = Instant::now();
     let mut last_level_emit = Instant::now();
-    let mut last_state_emit = Instant::now() - Duration::from_secs(2);
+    let mut last_publish = Instant::now();
     let mut last_frame = Instant::now();
+    let mut last_state = VoiceState::default();
 
-    while !stop.load(Ordering::Relaxed) {
+    loop {
         std::thread::sleep(tick);
         let now = Instant::now();
         let dt = now
@@ -62,23 +33,22 @@ fn run(
             .clamp(0.005, 0.2);
         last_frame = now;
 
-        let cfg = lock(&settings).clone();
-        let raw = f32::from_bits(level.load(Ordering::Relaxed));
-        let target = if cfg.mic_enabled { raw } else { -90.0 };
+        let settings = core.settings_snapshot();
+        let raw = f32::from_bits(core.audio.level.load(Ordering::Relaxed));
+        let target = if settings.mic_enabled { raw } else { -90.0 };
         let tau = if target > smooth {
-            cfg.audio.attack_ms
+            settings.audio.attack_ms
         } else {
-            cfg.audio.release_ms
+            settings.audio.release_ms
         };
         let alpha = 1.0 - (-dt / (tau / 1000.0).max(0.005)).exp();
         smooth += (target - smooth) * alpha;
-        if !cfg.mic_enabled {
+        if !settings.mic_enabled {
             smooth = -90.0;
         }
 
-        let threshold = cfg.audio.threshold_db;
+        let threshold = settings.audio.threshold_db;
         let release_threshold = threshold - 3.0;
-
         if smooth > release_threshold {
             last_voice = now;
         }
@@ -86,11 +56,10 @@ fn run(
             talking = true;
             last_voice = now;
         }
-        if talking && now.duration_since(last_voice).as_millis() as u64 >= cfg.audio.hold_ms {
+        if talking && now.duration_since(last_voice).as_millis() as u64 >= settings.audio.hold_ms {
             talking = false;
         }
-
-        if cfg.audio.shout_enabled && smooth > threshold + cfg.audio.shout_offset_db {
+        if settings.audio.shout_enabled && smooth > threshold + settings.audio.shout_offset_db {
             shout = true;
             last_shout = now;
             talking = true;
@@ -99,37 +68,33 @@ fn run(
         if shout && now.duration_since(last_shout).as_millis() as u64 >= 300 {
             shout = false;
         }
-        if !cfg.audio.shout_enabled || !cfg.mic_enabled {
+        if !settings.audio.shout_enabled || !settings.mic_enabled {
             shout = false;
         }
-        if !cfg.mic_enabled {
+        if !settings.mic_enabled {
             talking = false;
             last_voice = now - Duration::from_secs(10);
         }
 
-        let changed = {
-            let mut guard = lock(&state);
-            let changed = guard.talking != talking || guard.shout != shout;
-            guard.talking = talking;
-            guard.shout = shout;
-            guard.level = smooth;
-            changed
+        let voice = VoiceState {
+            talking,
+            shout,
+            level: smooth,
+            mic_enabled: settings.mic_enabled,
         };
-        if changed || last_state_emit.elapsed() >= Duration::from_millis(1000) {
-            last_state_emit = now;
-            let _ = app.emit(
-                "engine-state",
-                EngineState {
-                    talking,
-                    shout,
-                    level: smooth,
-                },
-            );
-        }
+        let changed = voice != last_state;
+        last_state = voice;
 
+        if changed || last_publish.elapsed() >= Duration::from_millis(66) {
+            last_publish = now;
+            core.set_voice(voice);
+        }
         if last_level_emit.elapsed() >= Duration::from_millis(66) {
             last_level_emit = now;
             let _ = app.emit("engine-level", smooth);
+        }
+        if changed {
+            let _ = app.emit("engine-state", voice);
         }
     }
 }

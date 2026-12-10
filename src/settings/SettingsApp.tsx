@@ -1,37 +1,57 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { open, save } from "@tauri-apps/plugin-dialog";
-import { errorText, api } from "../lib/api";
+import { errorText, api, packUrl } from "../lib/api";
 import { makeT, type Dict } from "../lib/i18n";
 import type {
-  Bootstrap,
+  ControlState,
   Language,
-  MicStatus,
-  Pack,
-  PackSummary,
   ProfileInfo,
   Settings,
+  Tab,
 } from "../lib/types";
+import LivePanel from "./panels/LivePanel";
+import StartingPanel from "./panels/StartingPanel";
+import BrbPanel from "./panels/BrbPanel";
+import EndingPanel from "./panels/EndingPanel";
+import ChatPanel from "./panels/ChatPanel";
+import NowPlayingPanel from "./panels/NowPlayingPanel";
 import AudioPanel from "./panels/AudioPanel";
 import CharacterPanel from "./panels/CharacterPanel";
-import WindowPanel from "./panels/WindowPanel";
 import HotkeysPanel from "./panels/HotkeysPanel";
 import ProfilesPanel from "./panels/ProfilesPanel";
+import ObsPanel from "./panels/ObsPanel";
 import AboutPanel from "./panels/AboutPanel";
 import { Spinner } from "./ui";
 
-type Tab = "audio" | "character" | "window" | "hotkeys" | "profiles" | "about";
-
 const TABS: { id: Tab; label: keyof Dict; icon: IconName }[] = [
-  { id: "audio", label: "tabs.audio", icon: "mic" },
+  { id: "live", label: "tabs.live", icon: "live" },
   { id: "character", label: "tabs.character", icon: "user" },
-  { id: "window", label: "tabs.window", icon: "window" },
+  { id: "audio", label: "tabs.audio", icon: "mic" },
+  { id: "starting", label: "tabs.starting", icon: "clock" },
+  { id: "brb", label: "tabs.brb", icon: "pause" },
+  { id: "ending", label: "tabs.ending", icon: "flag" },
+  { id: "chat", label: "tabs.chat", icon: "chat" },
+  { id: "now", label: "tabs.now", icon: "music" },
   { id: "hotkeys", label: "tabs.hotkeys", icon: "keyboard" },
   { id: "profiles", label: "tabs.profiles", icon: "layers" },
+  { id: "obs", label: "tabs.obs", icon: "broadcast" },
   { id: "about", label: "tabs.about", icon: "info" },
 ];
 
-type IconName = "mic" | "user" | "window" | "keyboard" | "layers" | "info";
+type IconName =
+  | "live"
+  | "mic"
+  | "user"
+  | "clock"
+  | "pause"
+  | "flag"
+  | "chat"
+  | "music"
+  | "keyboard"
+  | "layers"
+  | "broadcast"
+  | "info";
 
 function Icon({ name }: { name: IconName }) {
   const common = {
@@ -45,6 +65,13 @@ function Icon({ name }: { name: IconName }) {
     strokeLinejoin: "round" as const,
   };
   switch (name) {
+    case "live":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="4" />
+          <path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14" />
+        </svg>
+      );
     case "mic":
       return (
         <svg {...common}>
@@ -59,11 +86,37 @@ function Icon({ name }: { name: IconName }) {
           <path d="M4 21c0-4 3.6-6 8-6s8 2 8 6" />
         </svg>
       );
-    case "window":
+    case "clock":
       return (
         <svg {...common}>
-          <rect x="3" y="4" width="18" height="16" rx="2" />
-          <path d="M3 9h18" />
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+      );
+    case "pause":
+      return (
+        <svg {...common}>
+          <path d="M9 5v14M15 5v14" />
+        </svg>
+      );
+    case "flag":
+      return (
+        <svg {...common}>
+          <path d="M5 21V4M5 4h11l-1.5 4L16 12H5" />
+        </svg>
+      );
+    case "chat":
+      return (
+        <svg {...common}>
+          <path d="M4 5h16v11H8l-4 4V5Z" />
+        </svg>
+      );
+    case "music":
+      return (
+        <svg {...common}>
+          <path d="M9 18V5l10-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="16" cy="16" r="3" />
         </svg>
       );
     case "keyboard":
@@ -80,6 +133,13 @@ function Icon({ name }: { name: IconName }) {
           <path d="m3 13 9 5 9-5" />
         </svg>
       );
+    case "broadcast":
+      return (
+        <svg {...common}>
+          <rect x="3" y="6" width="18" height="12" rx="2" />
+          <path d="m8 21 4-3 4 3" />
+        </svg>
+      );
     default:
       return (
         <svg {...common}>
@@ -91,18 +151,15 @@ function Icon({ name }: { name: IconName }) {
 }
 
 export default function SettingsApp() {
-  const [boot, setBoot] = useState<Bootstrap | null>(null);
+  const [control, setControl] = useState<ControlState | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
-  const [pack, setPack] = useState<Pack | null>(null);
-  const [packs, setPacks] = useState<PackSummary[]>([]);
-  const [devices, setDevices] = useState<string[]>([]);
   const [profiles, setProfiles] = useState<ProfileInfo[]>([]);
-  const [level, setLevel] = useState(-90);
-  const [micStatus, setMicStatus] = useState<MicStatus | null>(null);
   const [calibrating, setCalibrating] = useState(false);
   const [profilesBusy, setProfilesBusy] = useState(false);
-  const [tab, setTab] = useState<Tab>("audio");
-  const [toast, setToast] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const [tab, setTab] = useState<Tab>("live");
+  const [toast, setToast] = useState<{ kind: "ok" | "error"; text: string } | null>(
+    null,
+  );
   const [fatal, setFatal] = useState<string | null>(null);
 
   const lastSent = useRef("");
@@ -119,43 +176,51 @@ export default function SettingsApp() {
     toastTimer.current = window.setTimeout(() => setToast(null), 3200);
   }, []);
 
-  const applyRemote = useCallback((next: Settings) => {
-    lastSent.current = JSON.stringify(next);
-    setSettings(next);
+  const applyControl = useCallback((next: ControlState, force: boolean) => {
+    setControl(next);
+    const snapshot = JSON.stringify(next.settings);
+    if (force || snapshot !== lastSent.current) {
+      lastSent.current = snapshot;
+      setSettings(next.settings);
+    }
   }, []);
 
   useEffect(() => {
     let alive = true;
     (async () => {
       try {
-        const b = await api.bootstrap();
+        const next = await api.getState();
         if (!alive) return;
-        setBoot(b);
-        applyRemote(b.settings);
-        setPack(b.pack);
-        setPacks(b.packs);
-        setDevices(b.devices);
+        applyControl(next, true);
         setProfiles(await api.listProfiles());
       } catch (err) {
         if (alive) setFatal(errorText(err));
       }
     })();
 
-    const unlisten = Promise.all([
-      listen<Settings>("settings-changed", (e) => applyRemote(e.payload)),
-      listen<Pack>("pack-changed", (e) => setPack(e.payload)),
-      listen<number>("engine-level", (e) => setLevel(e.payload)),
-      listen<MicStatus>("mic-status", (e) => setMicStatus(e.payload)),
-      listen<PackSummary[]>("packs-changed", (e) => {
-        setPacks(e.payload);
-      }),
-    ]);
+    const unlisten = listen<Settings>("settings-changed", (event) => {
+      const snapshot = JSON.stringify(event.payload);
+      if (snapshot === lastSent.current) return;
+      lastSent.current = snapshot;
+      setSettings(event.payload);
+    });
+
+    const timer = window.setInterval(async () => {
+      try {
+        const next = await api.getState();
+        if (!alive) return;
+        applyControl(next, false);
+      } catch {
+        /* transient while the core is starting */
+      }
+    }, 600);
 
     return () => {
       alive = false;
-      unlisten.then((fns) => fns.forEach((fn) => fn()));
+      unlisten.then((fn) => fn());
+      window.clearInterval(timer);
     };
-  }, [applyRemote]);
+  }, [applyControl]);
 
   useEffect(() => {
     if (settings) document.title = `${t("app.name")} — ${t("app.settings")}`;
@@ -172,8 +237,9 @@ export default function SettingsApp() {
     if (snapshot === lastSent.current) return;
     const id = window.setTimeout(async () => {
       try {
-        const applied = await api.setSettings(settings);
-        lastSent.current = JSON.stringify(applied);
+        const next = await api.saveSettings(settings);
+        lastSent.current = JSON.stringify(next.settings);
+        setControl(next);
       } catch (err) {
         notify("error", errorText(err));
       }
@@ -196,19 +262,19 @@ export default function SettingsApp() {
   const calibrate = useCallback(async () => {
     setCalibrating(true);
     try {
-      const next = await api.calibrate(3000);
-      applyRemote(next);
+      applyControl(await api.calibrate(3000), true);
       notify("ok", t("audio.calibrated"));
     } catch (err) {
       notify("error", errorText(err));
     } finally {
       setCalibrating(false);
     }
-  }, [applyRemote, notify, t]);
+  }, [applyControl, notify, t]);
 
   const refreshDevices = useCallback(async () => {
     try {
-      setDevices(await api.listDevices());
+      const devices = await api.listDevices();
+      setControl((state) => (state ? { ...state, devices } : state));
     } catch (err) {
       notify("error", errorText(err));
     }
@@ -216,28 +282,25 @@ export default function SettingsApp() {
 
   const reloadPack = useCallback(async () => {
     try {
-      const p = await api.reloadPack();
-      setPack(p);
-      notify("ok", p.name);
+      const next = await api.reloadPack();
+      applyControl(next, true);
+      notify("ok", next.pack?.name ?? t("toast.saved"));
     } catch (err) {
       notify("error", errorText(err));
     }
-  }, [notify]);
+  }, [applyControl, notify, t]);
 
   const setPackById = useCallback(
     async (id: string) => {
       try {
-        const b = await api.setPack(id);
-        setBoot(b);
-        applyRemote(b.settings);
-        setPack(b.pack);
-        setPacks(b.packs);
-        notify("ok", b.pack?.name ?? id);
+        const next = await api.setPack(id);
+        applyControl(next, true);
+        notify("ok", next.pack?.name ?? id);
       } catch (err) {
         notify("error", errorText(err));
       }
     },
-    [applyRemote, notify],
+    [applyControl, notify],
   );
 
   const saveProfile = useCallback(
@@ -260,8 +323,7 @@ export default function SettingsApp() {
     async (name: string) => {
       setProfilesBusy(true);
       try {
-        const next = await api.loadProfile(name);
-        applyRemote(next);
+        applyControl(await api.loadProfile(name), true);
         notify("ok", t("profiles.loaded"));
       } catch (err) {
         notify("error", errorText(err));
@@ -269,7 +331,7 @@ export default function SettingsApp() {
         setProfilesBusy(false);
       }
     },
-    [applyRemote, notify, t],
+    [applyControl, notify, t],
   );
 
   const deleteProfile = useCallback(
@@ -310,14 +372,58 @@ export default function SettingsApp() {
         filters: [{ name: "JSON", extensions: ["json"] }],
       });
       if (!path || Array.isArray(path)) return;
-      const next = await api.importProfile(path);
-      applyRemote(next);
+      applyControl(await api.importProfile(path), true);
       await refreshProfiles();
       notify("ok", t("profiles.imported"));
     } catch (err) {
       notify("error", errorText(err));
     }
-  }, [applyRemote, notify, refreshProfiles, t]);
+  }, [applyControl, notify, refreshProfiles, t]);
+
+  const brbStart = useCallback(async () => {
+    if (!settings) return;
+    try {
+      const next = await api.brbStart(settings.overlay.brb.durationMin);
+      setControl(next);
+      notify("ok", t("brb.started"));
+    } catch (err) {
+      notify("error", errorText(err));
+    }
+  }, [settings, notify, t]);
+
+  const brbStop = useCallback(async () => {
+    try {
+      const next = await api.brbStop();
+      setControl(next);
+      notify("ok", t("brb.stopped"));
+    } catch (err) {
+      notify("error", errorText(err));
+    }
+  }, [notify, t]);
+
+  const clearChat = useCallback(async () => {
+    try {
+      setControl(await api.clearChat());
+    } catch (err) {
+      notify("error", errorText(err));
+    }
+  }, [notify]);
+
+  const restartTwitch = useCallback(async () => {
+    try {
+      setControl(await api.restartTwitch());
+    } catch (err) {
+      notify("error", errorText(err));
+    }
+  }, [notify]);
+
+  const refreshNow = useCallback(async () => {
+    try {
+      setControl(await api.restartNowPlaying());
+    } catch (err) {
+      notify("error", errorText(err));
+    }
+  }, [notify]);
 
   if (fatal) {
     return (
@@ -333,7 +439,7 @@ export default function SettingsApp() {
     );
   }
 
-  if (!boot || !settings) {
+  if (!control || !settings) {
     return (
       <div className="settings-shell">
         <div className="fatal">
@@ -343,6 +449,8 @@ export default function SettingsApp() {
       </div>
     );
   }
+
+  const packSrc = (relative: string) => packUrl(control, relative);
 
   return (
     <div className="settings-shell">
@@ -355,6 +463,15 @@ export default function SettingsApp() {
           </div>
         </div>
         <div className="topbar-right">
+          {control.serverError ? (
+            <span className="pill danger" title={control.serverError}>
+              {t("app.status.serverError")}
+            </span>
+          ) : control.port ? (
+            <span className="pill ok">:{control.port}</span>
+          ) : (
+            <span className="pill muted">{t("app.status.serverStarting")}</span>
+          )}
           <div className="ui-switch" aria-label="UI graphics">
             <button
               type="button"
@@ -374,7 +491,7 @@ export default function SettingsApp() {
           <span className={`pill ${settings.micEnabled ? "ok" : "muted"}`}>
             {settings.micEnabled ? t("app.status.micOn") : t("app.status.micOff")}
           </span>
-          {!boot.hotkeysAvailable && (
+          {!control.hotkeysAvailable && (
             <span className="pill warn" title={t("hotkeys.waylandHint")}>
               {t("hotkeys.unavailable")}
             </span>
@@ -408,7 +525,7 @@ export default function SettingsApp() {
             </button>
           ))}
           <div className="sidebar-foot">
-            <span className="mono">v{boot.version}</span>
+            <span className="mono">v{control.version}</span>
             <button type="button" className="link" onClick={() => void api.quit()}>
               {t("common.close")}
             </button>
@@ -416,12 +533,28 @@ export default function SettingsApp() {
         </nav>
 
         <main className="content">
+          {tab === "live" && (
+            <LivePanel settings={settings} t={t} update={update} />
+          )}
+          {tab === "character" && (
+            <CharacterPanel
+              pack={control.pack}
+              packs={control.packs}
+              settings={settings}
+              lang={lang}
+              t={t}
+              update={update}
+              onReload={reloadPack}
+              onSetPack={setPackById}
+              packSrc={packSrc}
+            />
+          )}
           {tab === "audio" && (
             <AudioPanel
               settings={settings}
-              devices={devices}
-              level={level}
-              micStatus={micStatus}
+              devices={control.devices}
+              level={control.voice.level}
+              micError={control.micError}
               calibrating={calibrating}
               t={t}
               update={update}
@@ -429,27 +562,49 @@ export default function SettingsApp() {
               onRefreshDevices={refreshDevices}
             />
           )}
-          {tab === "character" && (
-            <CharacterPanel
-              pack={pack}
-              packs={packs}
+          {tab === "starting" && (
+            <StartingPanel settings={settings} t={t} update={update} />
+          )}
+          {tab === "brb" && (
+            <BrbPanel
               settings={settings}
-              lang={lang}
+              brbEndsAt={control.brbEndsAt}
               t={t}
               update={update}
-              onReload={reloadPack}
-              onSetPack={setPackById}
+              onStart={brbStart}
+              onStop={brbStop}
             />
           )}
-          {tab === "window" && (
-            <WindowPanel settings={settings} t={t} update={update} />
+          {tab === "ending" && (
+            <EndingPanel settings={settings} t={t} update={update} />
+          )}
+          {tab === "chat" && (
+            <ChatPanel
+              settings={settings}
+              chat={control.chat}
+              connected={control.chatConnected}
+              t={t}
+              update={update}
+              onRestart={restartTwitch}
+              onClear={clearChat}
+            />
+          )}
+          {tab === "now" && (
+            <NowPlayingPanel
+              settings={settings}
+              now={control.nowPlaying}
+              nowError={control.nowError}
+              t={t}
+              update={update}
+              onRefresh={refreshNow}
+            />
           )}
           {tab === "hotkeys" && (
             <HotkeysPanel
               settings={settings}
               t={t}
               update={update}
-              hotkeysAvailable={boot.hotkeysAvailable}
+              hotkeysAvailable={control.hotkeysAvailable}
             />
           )}
           {tab === "profiles" && (
@@ -464,12 +619,12 @@ export default function SettingsApp() {
               onImport={importProfile}
             />
           )}
+          {tab === "obs" && <ObsPanel control={control} t={t} />}
           {tab === "about" && (
             <AboutPanel
               t={t}
-              version={boot.version}
-              platform={boot.platform}
-              configPath={boot.configPath}
+              version={control.version}
+              configPath={control.configPath}
             />
           )}
         </main>

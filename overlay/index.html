@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru" class="graphics-css">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PNG-NES Overlay</title>
+  <link rel="stylesheet" href="/overlay.css" />
+</head>
+<body>
+  <div id="stage">
+    <section class="scene live" id="live">
+      <header class="live-top">
+        <div class="brand">
+          <svg class="panel-art brand-art" viewBox="0 0 360 84" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="brandFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#121a22" stop-opacity=".94"/>
+                <stop offset="1" stop-color="#080d12" stop-opacity=".94"/>
+              </linearGradient>
+              <linearGradient id="brandEdge" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#3dd6c4" stop-opacity=".65"/>
+                <stop offset=".6" stop-color="#3dd6c4" stop-opacity=".1"/>
+                <stop offset="1" stop-color="#3dd6c4" stop-opacity=".25"/>
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="358" height="82" rx="16" fill="url(#brandFill)" stroke="url(#brandEdge)" stroke-width="1.4"/>
+            <path d="M 20 82 V 72" stroke="#3dd6c4" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+          </svg>
+          <span class="live-dot"></span>
+          <div class="brand-text">
+            <h1 id="live-title">STREAM</h1>
+            <p id="live-subtitle" class="muted"></p>
+          </div>
+        </div>
+        <div class="socials" id="live-socials"></div>
+      </header>
+
+      <div id="zone" class="zone hidden">
+        <svg class="zone-art" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="character-layer" id="character-layer">
+          <div class="character-breathe" id="character-breathe">
+            <img class="character-img" id="character-img" alt="" draggable="false" />
+          </div>
+        </div>
+        <span class="corner tl"></span><span class="corner tr"></span>
+        <span class="corner bl"></span><span class="corner br"></span>
+        <span class="zone-tag">PNGTUBER</span>
+      </div>
+
+      <aside id="chat" class="chat hidden">
+        <svg class="panel-art chat-art" viewBox="0 0 404 724" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="chatFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#111923" stop-opacity=".92"/>
+              <stop offset="1" stop-color="#080d12" stop-opacity=".94"/>
+            </linearGradient>
+            <linearGradient id="chatEdge" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#3dd6c4" stop-opacity=".55"/>
+              <stop offset=".55" stop-color="#3dd6c4" stop-opacity=".12"/>
+              <stop offset="1" stop-color="#3dd6c4" stop-opacity=".3"/>
+            </linearGradient>
+          </defs>
+          <rect x="1" y="1" width="402" height="722" rx="20" fill="url(#chatFill)" stroke="url(#chatEdge)" stroke-width="1.5"/>
+          <rect x="1" y="1" width="402" height="52" rx="20" fill="#0b1117" opacity=".55"/>
+          <path d="M 20 53 H 384" stroke="#3dd6c4" stroke-opacity=".25"/>
+        </svg>
+        <header class="panel-head">
+          <span>ЧАТ</span>
+          <span id="chat-status" class="status-pill">offline</span>
+        </header>
+        <div id="chat-messages" class="chat-messages"></div>
+      </aside>
+
+      <div id="now" class="now hidden">
+        <svg class="panel-art now-art" viewBox="0 0 680 92" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="nowFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#121a22" stop-opacity=".94"/>
+              <stop offset="1" stop-color="#080d12" stop-opacity=".94"/>
+            </linearGradient>
+            <linearGradient id="nowEdge" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#3dd6c4" stop-opacity=".55"/>
+              <stop offset=".6" stop-color="#3dd6c4" stop-opacity=".1"/>
+              <stop offset="1" stop-color="#3dd6c4" stop-opacity=".25"/>
+            </linearGradient>
+          </defs>
+          <rect id="now-bg" x="1" y="1" width="678" height="90" rx="18" fill="url(#nowFill)" stroke="url(#nowEdge)" stroke-width="1.4"/>
+          <rect id="np-svg-track" x="16" y="82" width="648" height="3" rx="1.5" fill="#ffffff" opacity=".08"/>
+          <rect id="np-fill-svg" x="16" y="82" width="0" height="3" rx="1.5" fill="#3dd6c4"/>
+        </svg>
+        <div class="cover">
+          <img id="np-cover-img" alt="" />
+          <span id="np-cover-fallback">♪</span>
+        </div>
+        <div class="np-body">
+          <div class="np-row">
+            <span id="np-title">Now Playing</span>
+            <span id="np-time" class="mono">0:00 / 0:00</span>
+          </div>
+          <div id="np-artist" class="muted"></div>
+          <div class="bar"><span id="np-fill"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene screen" id="starting">
+      <img class="screen-art" src="/assets/starting.svg" alt="" />
+      <div class="screen-content">
+        <div class="kicker">STARTING SOON</div>
+        <h1 id="start-title">Скоро начнём</h1>
+        <p id="start-subtitle" class="lead"></p>
+        <div id="start-countdown" class="countdown hidden">00:00</div>
+        <p id="start-message" class="muted"></p>
+        <div class="socials center" id="start-socials"></div>
+      </div>
+    </section>
+
+    <section class="scene screen" id="brb">
+      <img class="screen-art" src="/assets/brb.svg" alt="" />
+      <div class="screen-content">
+        <div class="kicker">BRB</div>
+        <h1 id="brb-title">Перерыв</h1>
+        <div id="brb-countdown" class="countdown hidden">00:00</div>
+        <p id="brb-message" class="muted"></p>
+        <div class="socials center" id="brb-socials"></div>
+      </div>
+    </section>
+
+    <section class="scene screen" id="ending">
+      <img class="screen-art" src="/assets/ending.svg" alt="" />
+      <div class="screen-content">
+        <div class="kicker">ENDING</div>
+        <h1 id="end-title">Спасибо за стрим!</h1>
+        <p id="end-message" class="lead"></p>
+        <div class="socials center" id="end-socials"></div>
+      </div>
+    </section>
+  </div>
+  <!--STATE-->
+  <script src="/overlay.js"></script>
+</body>
+</html>
