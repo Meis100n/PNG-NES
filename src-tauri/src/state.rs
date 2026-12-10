@@ -98,7 +98,15 @@ impl AppState {
 
     pub fn reload_pack(&self, app: &AppHandle) -> Result<PackView, String> {
         let id = lock(&self.settings).pack.clone();
-        self.load_pack_id(app, &id)
+        if self.paths.resolve(&id).is_some() {
+            return self.load_pack_id(app, &id);
+        }
+        // The configured pack may have been removed; pick the first available one.
+        let packs = pack::scan_packs(&self.paths);
+        if let Some(first) = packs.first() {
+            return self.load_pack_id(app, &first.id);
+        }
+        Err("no character packs found; add a pack and reload".into())
     }
 
     pub fn set_emotion_key(&self, app: &AppHandle, emotion: &str) -> Result<Settings, String> {

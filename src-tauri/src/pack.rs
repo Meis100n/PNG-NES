@@ -248,17 +248,31 @@ mod tests {
     use super::*;
 
     #[test]
-    fn loads_bundled_pack() {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .parent()
-            .unwrap()
-            .join("packs")
-            .join("shork");
-        let pack = load_pack(&root).expect("bundled pack loads");
-        assert_eq!(pack.id, "shork");
-        assert_eq!(pack.emotions.len(), 3);
+    fn loads_pack_from_directory() {
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let root =
+            std::env::temp_dir().join(format!("png-nes-pack-test-{}-{stamp}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).unwrap();
+        let png = include_bytes!("../tests/fixtures/1x1.png");
+        fs::write(root.join("neutral_idle.png"), png).unwrap();
+        fs::write(root.join("neutral_talk.png"), png).unwrap();
+        fs::write(
+            root.join("meta.json"),
+            r#"{"format":1,"id":"test","name":"Test","emotions":{"neutral":{"idle":"neutral_idle.png","talk":"neutral_talk.png"}}}"#,
+        )
+        .unwrap();
+
+        let pack = load_pack(&root).expect("pack loads");
+        assert_eq!(pack.id, "test");
+        assert_eq!(pack.emotions.len(), 1);
         assert_eq!(pack.default_emotion, "neutral");
         assert!(pack.emotions[0].idle.starts_with("data:image/png;base64,"));
-        assert!(pack.shout.is_some());
+        assert!(pack.shout.is_none());
+
+        let _ = fs::remove_dir_all(&root);
     }
 }

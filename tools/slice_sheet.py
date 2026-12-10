@@ -7,8 +7,8 @@ first frame (integer translation, alpha-mask IoU) so idle/talk swaps do not
 jitter. All frames are written with the same canvas size.
 
 Usage:
-    python3 tools/slice_sheet.py sheet.png packs/shork \
-        --cols 3 --rows 2 --name Shork \
+    python3 tools/slice_sheet.py sheet.png packs/my-character \
+        --cols 3 --rows 2 --name "My Character" \
         --layout neutral_idle,neutral_talk,happy_idle,happy_talk,surprised_idle,surprised_talk
 """
 from __future__ import annotations

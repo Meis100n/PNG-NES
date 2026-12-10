@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-pub const DEFAULT_PACK: &str = "shork";
+pub const DEFAULT_PACK: &str = "my-character";
 pub const DEFAULT_EMOTION: &str = "neutral";
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

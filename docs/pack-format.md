@@ -1,6 +1,6 @@
 # Формат пака
 
-Пак — папка с `meta.json` и PNG-файлами. Паки ищутся в:
+Пак — папка с `meta.json` и PNG-файлами. В репозиторий пак не входит; добавь свой. Паки ищутся в:
 
 1. `app_data/packs` (пользовательские),
 2. `resources/packs` (встроенные в сборку),
@@ -12,8 +12,8 @@
 ```json
 {
   "format": 1,
-  "id": "shork",
-  "name": "Shork",
+  "id": "my-character",
+  "name": "My Character",
   "canvas": {
     "width": 512,
     "height": 512,
@@ -82,7 +82,7 @@
 
 ```bash
 python3 tools/slice_sheet.py <sheet.png> <out_dir> \
-  --cols 3 --rows 2 --name "Shork" \
+  --cols 3 --rows 2 --name "My Character" \
   --layout neutral_idle,neutral_talk,happy_idle,happy_talk,surprised_idle,surprised_talk
 ```
 

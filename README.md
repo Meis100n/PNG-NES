@@ -1,19 +1,19 @@
 # PNG-NES
 
-![PNG-NES](docs/screenshot.png)
-
 [![Release](https://img.shields.io/github/v/release/Meis100n/PNG-NES?label=release)](https://github.com/Meis100n/PNG-NES/releases/latest)
 [![CI](https://github.com/Meis100n/PNG-NES/actions/workflows/ci.yml/badge.svg)](https://github.com/Meis100n/PNG-NES/actions/workflows/ci.yml)
 
 ## Скачать
 
 - [Последний релиз](https://github.com/Meis100n/PNG-NES/releases/latest)
-- Linux: `PNG-NES_0.1.0_amd64.AppImage` или `.deb`
+- Linux: AppImage или `.deb`
 - Windows: сборка через GitHub Actions, готовый `.exe` пока не приложен
 
-PNGtuber-оверлей для Linux и Windows: PNG-персонаж меняет кадры по громкости микрофона, дышит, моргает (если есть кадры) и управляется из трея, горячими клавишами или CLI.
+PNGtuber-оверлей для Linux и Windows: PNG-персонаж меняет кадры по громкости микрофона, дышит и управляется из трея, горячими клавишами или CLI.
 
 Сделано на **Tauri 2 + Rust** (аудио и состояние) и **React + TypeScript** (рендер и настройки).
+
+Пак персонажа в комплект не входит — используется свой PNG-пак.
 
 ## Возможности
 
@@ -84,8 +84,16 @@ pnpm tauri build
 
 ## Пак персонажа
 
+Пак в репозиторий не входит — добавь свой. Папка пака кладётся в:
+
+- Linux: `~/.local/share/dev.shorkey.pngnes/packs/`
+- Windows: `%APPDATA%\dev.shorkey.pngnes\packs\`
+- Dev: `packs/` рядом с репозиторием
+
+После добавления нажми «Проверить паки» во вкладке «Персонаж».
+
 ```
-packs/shork/
+packs/my-character/
   meta.json
   neutral_idle.png
   neutral_talk.png
@@ -100,8 +108,8 @@ packs/shork/
 ```json
 {
   "format": 1,
-  "id": "shork",
-  "name": "Shork",
+  "id": "my-character",
+  "name": "My Character",
   "canvas": { "width": 512, "height": 512, "fit": "contain", "anchor": "bottom-center" },
   "defaultEmotion": "neutral",
   "emotions": {
@@ -120,8 +128,8 @@ packs/shork/
 Нарезка исходного листа 3×2:
 
 ```bash
-python3 tools/slice_sheet.py packs/source/shork-sheet-alpha.webp packs/shork \
-  --cols 3 --rows 2 --name Shork \
+python3 tools/slice_sheet.py sheet.webp packs/my-character \
+  --cols 3 --rows 2 --name "My Character" \
   --layout neutral_idle,neutral_talk,happy_idle,happy_talk,surprised_idle,surprised_talk
 ```
 
@@ -203,7 +211,7 @@ src-tauri/src/
   shortcuts.rs        глобальные хоткеи
   actions.rs          общие действия (трей, хоткей, CLI)
   commands.rs         tauri-команды
-packs/                паки персонажей
+packs/                паки персонажей (добавь свой)
 tools/slice_sheet.py  нарезка листа
 docs/                 формат пака, OBS, niri
 ```

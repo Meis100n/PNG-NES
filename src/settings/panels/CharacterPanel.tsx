@@ -27,7 +27,14 @@ export default function CharacterPanel({
   if (!pack) {
     return (
       <div className="panel">
-        <Card>
+        <Card
+          title={t("character.title")}
+          actions={
+            <button type="button" className="btn ghost" onClick={onReload}>
+              {t("character.rescan")}
+            </button>
+          }
+        >
           <Empty title={t("character.noPack")} hint={t("character.noPackHint")} />
         </Card>
       </div>

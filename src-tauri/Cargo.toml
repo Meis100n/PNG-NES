@@ -1,8 +1,8 @@
 [package]
 name = "png-nes"
-version = "0.1.0"
+version = "0.1.1"
 description = "PNGtuber overlay for Linux and Windows"
-authors = ["Shorkey"]
+authors = ["Meis100n"]
 edition = "2021"
 rust-version = "1.77.2"
 
