@@ -1018,3 +1018,78 @@ select.input option {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ── UI graphics switch ─────────────────────────────────────────── */
+
+.ui-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #0f1319;
+}
+
+.ui-switch button {
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.ui-switch button.active {
+  background: rgba(61, 214, 196, 0.16);
+  color: var(--accent);
+}
+
+/* ── SVG graphics mode (settings UI) ─────────────────────────────── */
+
+html[data-ui-graphics="svg"] .card {
+  background: transparent;
+  border: 10px solid transparent;
+  border-image-source: url("./assets/panel-frame.svg");
+  border-image-slice: 16 fill;
+  border-image-width: 10px;
+  border-image-repeat: stretch;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-ui-graphics="svg"] .btn {
+  background: transparent;
+  border: 6px solid transparent;
+  border-image-source: url("./assets/button-frame.svg");
+  border-image-slice: 12 fill;
+  border-image-width: 6px;
+  border-image-repeat: stretch;
+  border-radius: 0;
+}
+
+html[data-ui-graphics="svg"] .btn:hover {
+  background: transparent;
+  border-color: transparent;
+}
+
+html[data-ui-graphics="svg"] .btn.primary {
+  border-image-source: url("./assets/button-primary.svg");
+  color: #06201c;
+}
+
+html[data-ui-graphics="svg"] .btn.primary:hover {
+  filter: brightness(1.05);
+}
+
+html[data-ui-graphics="svg"] .btn.ghost {
+  background: transparent;
+}
+
+html[data-ui-graphics="svg"] .btn.active,
+html[data-ui-graphics="svg"] .btn.danger {
+  border-image-source: url("./assets/button-frame.svg");
+}

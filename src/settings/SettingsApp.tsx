@@ -161,6 +161,10 @@ export default function SettingsApp() {
     if (settings) document.title = `${t("app.name")} — ${t("app.settings")}`;
   }, [settings, t]);
 
+  useEffect(() => {
+    document.documentElement.dataset.uiGraphics = settings?.uiGraphics ?? "css";
+  }, [settings?.uiGraphics]);
+
   // Persist local changes with a small debounce (slider drags produce many updates).
   useEffect(() => {
     if (!settings) return;
@@ -351,6 +355,22 @@ export default function SettingsApp() {
           </div>
         </div>
         <div className="topbar-right">
+          <div className="ui-switch" aria-label="UI graphics">
+            <button
+              type="button"
+              className={settings.uiGraphics === "css" ? "active" : ""}
+              onClick={() => update((s) => ({ ...s, uiGraphics: "css" }))}
+            >
+              CSS
+            </button>
+            <button
+              type="button"
+              className={settings.uiGraphics === "svg" ? "active" : ""}
+              onClick={() => update((s) => ({ ...s, uiGraphics: "svg" }))}
+            >
+              SVG
+            </button>
+          </div>
           <span className={`pill ${settings.micEnabled ? "ok" : "muted"}`}>
             {settings.micEnabled ? t("app.status.micOn") : t("app.status.micOff")}
           </span>

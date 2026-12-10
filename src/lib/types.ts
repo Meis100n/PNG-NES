@@ -37,6 +37,7 @@ export interface HotkeySettings {
 
 export interface Settings {
   language: Language;
+  uiGraphics: "css" | "svg";
   pack: string;
   emotion: string;
   micEnabled: boolean;

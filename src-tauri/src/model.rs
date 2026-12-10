@@ -8,6 +8,7 @@ pub const DEFAULT_EMOTION: &str = "neutral";
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
     pub language: String,
+    pub ui_graphics: String,
     pub pack: String,
     pub emotion: String,
     pub mic_enabled: bool,
@@ -20,6 +21,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             language: "auto".into(),
+            ui_graphics: "css".into(),
             pack: DEFAULT_PACK.into(),
             emotion: DEFAULT_EMOTION.into(),
             mic_enabled: true,
@@ -125,6 +127,9 @@ impl Settings {
     pub fn normalize(&mut self) {
         if !matches!(self.language.as_str(), "auto" | "ru" | "en") {
             self.language = "auto".into();
+        }
+        if !matches!(self.ui_graphics.as_str(), "css" | "svg") {
+            self.ui_graphics = "css".into();
         }
         if self.pack.trim().is_empty() {
             self.pack = DEFAULT_PACK.into();
