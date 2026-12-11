@@ -493,7 +493,17 @@
   characterImage.addEventListener("load", () => characterImage.classList.add("loaded"));
   characterImage.addEventListener("error", () => characterImage.classList.remove("loaded"));
 
+  let stateStreamDropped = false;
   const source = new EventSource("/events");
+  source.onopen = () => {
+    // If the PNG-NES server restarted while OBS kept this page open, reload
+    // once the stream is available again so the browser source cannot stay
+    // stuck on a stale or blank document.
+    if (stateStreamDropped) location.reload();
+  };
+  source.onerror = () => {
+    stateStreamDropped = true;
+  };
   source.onmessage = (event) => {
     try {
       apply(JSON.parse(event.data));
