@@ -66,10 +66,28 @@ export interface Social {
   url: string;
 }
 
+export interface LayoutBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface OverlayLayout {
+  brand: LayoutBox;
+  socials: LayoutBox;
+  chat: LayoutBox;
+  now: LayoutBox;
+  starting: LayoutBox;
+  brb: LayoutBox;
+  ending: LayoutBox;
+}
+
 export interface OverlaySettings {
   accent: string;
   graphicsMode: GraphicsMode;
   zone: ZoneSettings;
+  layout: OverlayLayout;
   live: LiveSettings;
   starting: StartingSettings;
   brb: BrbSettings;

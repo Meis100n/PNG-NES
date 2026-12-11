@@ -88,6 +88,13 @@ impl Settings {
         o.zone.height = o.zone.height.clamp(100, 1080);
         o.zone.x = o.zone.x.clamp(0, 1920);
         o.zone.y = o.zone.y.clamp(0, 1080);
+        clamp_box(&mut o.layout.brand, 120, 48);
+        clamp_box(&mut o.layout.socials, 80, 32);
+        clamp_box(&mut o.layout.chat, 180, 160);
+        clamp_box(&mut o.layout.now, 200, 60);
+        clamp_box(&mut o.layout.starting, 300, 200);
+        clamp_box(&mut o.layout.brb, 300, 200);
+        clamp_box(&mut o.layout.ending, 300, 200);
         o.live.title = o.live.title.trim().to_string();
         o.live.subtitle = o.live.subtitle.trim().to_string();
         o.starting.title = o.starting.title.trim().to_string();
@@ -127,6 +134,13 @@ impl Settings {
 fn is_hex_color(value: &str) -> bool {
     let bytes = value.as_bytes();
     bytes.len() == 7 && bytes[0] == b'#' && bytes[1..].iter().all(|b| b.is_ascii_hexdigit())
+}
+
+fn clamp_box(value: &mut LayoutBox, min_width: i32, min_height: i32) {
+    value.x = value.x.clamp(0, 1920 - min_width);
+    value.y = value.y.clamp(0, 1080 - min_height);
+    value.width = value.width.clamp(min_width, 1920 - value.x);
+    value.height = value.height.clamp(min_height, 1080 - value.y);
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -209,10 +223,93 @@ impl Default for NowPlayingSettings {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase", default)]
+pub struct LayoutBox {
+    pub x: i32,
+    pub y: i32,
+    pub width: i32,
+    pub height: i32,
+}
+
+impl Default for LayoutBox {
+    fn default() -> Self {
+        Self {
+            x: 0,
+            y: 0,
+            width: 400,
+            height: 200,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct OverlayLayout {
+    pub brand: LayoutBox,
+    pub socials: LayoutBox,
+    pub chat: LayoutBox,
+    pub now: LayoutBox,
+    pub starting: LayoutBox,
+    pub brb: LayoutBox,
+    pub ending: LayoutBox,
+}
+
+impl Default for OverlayLayout {
+    fn default() -> Self {
+        Self {
+            // Matches the default 1920×1080 live composition.
+            brand: LayoutBox {
+                x: 68,
+                y: 38,
+                width: 360,
+                height: 84,
+            },
+            socials: LayoutBox {
+                x: 1252,
+                y: 38,
+                width: 600,
+                height: 44,
+            },
+            chat: LayoutBox {
+                x: 1454,
+                y: 180,
+                width: 404,
+                height: 724,
+            },
+            now: LayoutBox {
+                x: 70,
+                y: 924,
+                width: 680,
+                height: 92,
+            },
+            starting: LayoutBox {
+                x: 300,
+                y: 190,
+                width: 1320,
+                height: 700,
+            },
+            brb: LayoutBox {
+                x: 300,
+                y: 190,
+                width: 1320,
+                height: 700,
+            },
+            ending: LayoutBox {
+                x: 300,
+                y: 190,
+                width: 1320,
+                height: 700,
+            },
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
 pub struct OverlaySettings {
     pub accent: String,
     pub graphics_mode: String,
     pub zone: ZoneSettings,
+    pub layout: OverlayLayout,
     pub live: LiveSettings,
     pub starting: StartingSettings,
     pub brb: BrbSettings,
@@ -226,6 +323,7 @@ impl Default for OverlaySettings {
             accent: ACCENT.into(),
             graphics_mode: "css".into(),
             zone: ZoneSettings::default(),
+            layout: OverlayLayout::default(),
             live: LiveSettings::default(),
             starting: StartingSettings::default(),
             brb: BrbSettings::default(),
@@ -558,6 +656,7 @@ pub struct OverlayState {
     pub character: CharacterSettings,
     pub chat_enabled: bool,
     pub zone: ZoneSettings,
+    pub layout: OverlayLayout,
     pub live: LiveSettings,
     pub starting: StartingSettings,
     pub brb: BrbSettings,

@@ -95,6 +95,7 @@ impl Core {
             character: settings.character.clone(),
             chat_enabled: settings.chat.enabled,
             zone: overlay.zone.clone(),
+            layout: overlay.layout.clone(),
             live: overlay.live.clone(),
             starting: overlay.starting.clone(),
             brb: overlay.brb.clone(),

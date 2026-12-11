@@ -70,6 +70,47 @@
     }
   }
 
+  const DEFAULT_LAYOUT = {
+    brand: { x: 68, y: 38, width: 360, height: 84 },
+    socials: { x: 1252, y: 38, width: 600, height: 44 },
+    chat: { x: 1454, y: 180, width: 404, height: 724 },
+    now: { x: 70, y: 924, width: 680, height: 92 },
+    starting: { x: 300, y: 190, width: 1320, height: 700 },
+    brb: { x: 300, y: 190, width: 1320, height: 700 },
+    ending: { x: 300, y: 190, width: 1320, height: 700 },
+  };
+
+  function layoutBox(state, key) {
+    return (state.layout && state.layout[key]) || DEFAULT_LAYOUT[key];
+  }
+
+  function applyBox(element, box) {
+    if (!element || !box) return;
+    element.style.left = `${box.x}px`;
+    element.style.top = `${box.y}px`;
+    element.style.width = `${box.width}px`;
+    element.style.height = `${box.height}px`;
+  }
+
+  function renderLayout(state) {
+    applyBox(document.querySelector(".brand"), layoutBox(state, "brand"));
+    applyBox($("live-socials"), layoutBox(state, "socials"));
+    applyBox($("chat"), layoutBox(state, "chat"));
+    applyBox($("now"), layoutBox(state, "now"));
+    applyBox(
+      document.querySelector("#starting .screen-content"),
+      layoutBox(state, "starting"),
+    );
+    applyBox(
+      document.querySelector("#brb .screen-content"),
+      layoutBox(state, "brb"),
+    );
+    applyBox(
+      document.querySelector("#ending .screen-content"),
+      layoutBox(state, "ending"),
+    );
+  }
+
   function renderZone(state) {
     const zone = $("zone");
     const config = state.zone || {};
@@ -271,7 +312,7 @@
   function renderNowArt(state) {
     const art = document.querySelector(".now-art");
     if (!art) return;
-    const w = Math.max(220, Number(state.zone?.width) || 680);
+    const w = Math.max(220, Number(state.layout?.now?.width) || 680);
     art.setAttribute("viewBox", `0 0 ${w} 92`);
     const bg = document.getElementById("now-bg");
     if (bg) bg.setAttribute("width", String(w - 2));
@@ -299,7 +340,7 @@
       : "—";
     const svgFill = document.getElementById("np-fill-svg");
     if (svgFill) {
-      const w = Math.max(220, Number(state.zone?.width) || 680);
+      const w = Math.max(220, Number(state.layout?.now?.width) || 680);
       svgFill.setAttribute("width", ((w - 32) * percent / 100).toFixed(1));
     }
   }
@@ -380,6 +421,7 @@
     if (!voiceFromEvents && state.voice) {
       voiceState = state.voice;
     }
+    renderLayout(state);
     renderZone(state);
     renderCharacter(state);
     renderChat(state);

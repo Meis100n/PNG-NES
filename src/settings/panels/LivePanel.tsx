@@ -9,6 +9,10 @@ import {
   Segmented,
   Toggle,
 } from "../ui";
+import LayoutEditor, {
+  DEFAULT_CHARACTER_BOX,
+  DEFAULT_LAYOUT,
+} from "./LayoutEditor";
 
 interface Props {
   settings: Settings;
@@ -129,6 +133,27 @@ export default function LivePanel({ settings, t, update }: Props) {
             onChange={(breathingPeriodMs) => setCharacter({ breathingPeriodMs })}
           />
         </Field>
+      </Card>
+
+      <Card title={t("live.layout")} hint={t("live.layoutHint")}>
+        <LayoutEditor
+          zone={zone}
+          layout={overlay.layout}
+          t={t}
+          onZone={setZone}
+          onLayout={(key, patch) =>
+            setOverlay({
+              layout: {
+                ...overlay.layout,
+                [key]: { ...overlay.layout[key], ...patch },
+              },
+            })
+          }
+          onReset={() => {
+            setZone({ ...DEFAULT_CHARACTER_BOX });
+            setOverlay({ layout: structuredClone(DEFAULT_LAYOUT) });
+          }}
+        />
       </Card>
 
       <Card title={t("live.socials")} hint={t("live.socialsHint")}>
