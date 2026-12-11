@@ -11,6 +11,7 @@
   let chatSignature = "";
   let lastCover = "";
   let packSignature = "";
+  let lastAccent = "";
   let voiceFromEvents = false;
   let voiceState = { talking: false, shout: false, level: -90, micEnabled: true };
 
@@ -48,6 +49,17 @@
 
   function href(url) {
     return /^https?:\/\//i.test(url) ? url : `https://${url}`;
+  }
+
+  function colorWithAlpha(color, alpha) {
+    const hex = /^#([0-9a-f]{6})$/i.exec(String(color || "").trim());
+    if (!hex) return `rgba(9, 13, 18, ${alpha})`;
+    const value = parseInt(hex[1], 16);
+    const r = (value >> 16) & 255;
+    const g = (value >> 8) & 255;
+    const b = value & 255;
+    const a = Math.max(0, Math.min(1, Number(alpha)));
+    return `rgba(${r}, ${g}, ${b}, ${a})`;
   }
 
   function renderSocials(el, socials) {
@@ -417,7 +429,34 @@
     const svg = state.graphicsMode === "svg";
     document.documentElement.classList.toggle("graphics-svg", svg);
     document.documentElement.classList.toggle("graphics-css", !svg);
-    document.documentElement.style.setProperty("--accent", state.accent || "#3dd6c4");
+    const panelOpacity = Math.max(0, Math.min(1, Number(state.panelOpacity ?? 0.8)));
+    const borderOpacity = Math.max(0, Math.min(1, Number(state.borderOpacity ?? 0.09)));
+    const accent = state.accent || "#3dd6c4";
+    document.documentElement.style.setProperty("--accent", accent);
+    document.documentElement.style.setProperty("--panel-solid", state.panelColor || "#090d12");
+    document.documentElement.style.setProperty("--ink", state.textColor || "#e8ecf3");
+    document.documentElement.style.setProperty("--muted", state.mutedColor || "#93a0b4");
+    document.documentElement.style.setProperty(
+      "--glass",
+      colorWithAlpha(state.panelColor || "#090d12", panelOpacity),
+    );
+    document.documentElement.style.setProperty(
+      "--glass-2",
+      colorWithAlpha(state.panelColor || "#090d12", Math.min(1, panelOpacity + 0.08)),
+    );
+    document.documentElement.style.setProperty(
+      "--line",
+      colorWithAlpha(state.borderColor || "#ffffff", borderOpacity),
+    );
+
+    if (accent !== lastAccent) {
+      lastAccent = accent;
+      const version = encodeURIComponent(accent);
+      for (const image of document.querySelectorAll(".screen-art")) {
+        const base = (image.getAttribute("src") || "").split("?")[0];
+        if (base) image.src = `${base}?v=${version}`;
+      }
+    }
 
     $("live-title").textContent = state.live?.title || "STREAM";
     $("live-subtitle").textContent = state.live?.subtitle || "";

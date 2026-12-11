@@ -64,7 +64,29 @@ export default function LivePanel({ settings, t, update }: Props) {
 
   return (
     <div className="panel">
-      <Card title={t("live.title")} hint={t("live.hint")}>
+      <Card title={t("live.brandTitle")} hint={t("live.brandHint")}>
+        <div className="row between">
+          <span
+            className={`pill ${overlay.layout.brand.visible !== false ? "accent" : "muted"}`}
+          >
+            {t("live.brandVisible")}:{" "}
+            {overlay.layout.brand.visible !== false
+              ? t("common.on")
+              : t("common.off")}
+          </span>
+          <Toggle
+            checked={overlay.layout.brand.visible !== false}
+            onChange={(visible) =>
+              setOverlay({
+                layout: {
+                  ...overlay.layout,
+                  brand: { ...overlay.layout.brand, visible },
+                },
+              })
+            }
+            label={t("live.brandVisible")}
+          />
+        </div>
         <div className="grid-two">
           <Field label={t("live.titleField")}>
             <input
@@ -235,13 +257,61 @@ export default function LivePanel({ settings, t, update }: Props) {
         </div>
       </Card>
 
-      <Card title={t("live.accent")} hint={t("live.accentHint")}>
-        <Field label={t("live.accent")}>
-          <ColorField
-            value={overlay.accent}
-            onChange={(accent) => setOverlay({ accent })}
+      <Card title={t("live.colors")} hint={t("live.colorsHint")}>
+        <div className="grid-two">
+          <Field label={t("live.accent")} hint={t("live.accentHint")}>
+            <ColorField
+              value={overlay.accent}
+              onChange={(accent) => setOverlay({ accent })}
+            />
+          </Field>
+          <Field label={t("live.panelColor")}>
+            <ColorField
+              value={overlay.panelColor}
+              onChange={(panelColor) => setOverlay({ panelColor })}
+            />
+          </Field>
+        </div>
+        <Field label={t("live.panelOpacity")}>
+          <Range
+            value={overlay.panelOpacity}
+            min={0}
+            max={1}
+            step={0.01}
+            onChange={(panelOpacity) => setOverlay({ panelOpacity })}
           />
         </Field>
+        <div className="grid-two">
+          <Field label={t("live.textColor")}>
+            <ColorField
+              value={overlay.textColor}
+              onChange={(textColor) => setOverlay({ textColor })}
+            />
+          </Field>
+          <Field label={t("live.mutedColor")}>
+            <ColorField
+              value={overlay.mutedColor}
+              onChange={(mutedColor) => setOverlay({ mutedColor })}
+            />
+          </Field>
+        </div>
+        <div className="grid-two">
+          <Field label={t("live.borderColor")}>
+            <ColorField
+              value={overlay.borderColor}
+              onChange={(borderColor) => setOverlay({ borderColor })}
+            />
+          </Field>
+          <Field label={t("live.borderOpacity")}>
+            <Range
+              value={overlay.borderOpacity}
+              min={0}
+              max={1}
+              step={0.01}
+              onChange={(borderOpacity) => setOverlay({ borderOpacity })}
+            />
+          </Field>
+        </div>
       </Card>
 
       <Card title={t("live.graphics")} hint={t("live.graphicsHint")}>

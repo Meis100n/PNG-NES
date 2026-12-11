@@ -81,6 +81,20 @@ impl Settings {
         if !is_hex_color(&o.accent) {
             o.accent = ACCENT.into();
         }
+        if !is_hex_color(&o.panel_color) {
+            o.panel_color = "#090d12".into();
+        }
+        if !is_hex_color(&o.text_color) {
+            o.text_color = "#e8ecf3".into();
+        }
+        if !is_hex_color(&o.muted_color) {
+            o.muted_color = "#93a0b4".into();
+        }
+        if !is_hex_color(&o.border_color) {
+            o.border_color = "#ffffff".into();
+        }
+        o.panel_opacity = o.panel_opacity.clamp(0.0, 1.0);
+        o.border_opacity = o.border_opacity.clamp(0.0, 1.0);
         if !matches!(o.graphics_mode.as_str(), "css" | "svg") {
             o.graphics_mode = "css".into();
         }
@@ -316,6 +330,12 @@ impl Default for OverlayLayout {
 #[serde(rename_all = "camelCase", default)]
 pub struct OverlaySettings {
     pub accent: String,
+    pub panel_color: String,
+    pub panel_opacity: f32,
+    pub text_color: String,
+    pub muted_color: String,
+    pub border_color: String,
+    pub border_opacity: f32,
     pub graphics_mode: String,
     pub zone: ZoneSettings,
     pub layout: OverlayLayout,
@@ -330,6 +350,12 @@ impl Default for OverlaySettings {
     fn default() -> Self {
         Self {
             accent: ACCENT.into(),
+            panel_color: "#090d12".into(),
+            panel_opacity: 0.8,
+            text_color: "#e8ecf3".into(),
+            muted_color: "#93a0b4".into(),
+            border_color: "#ffffff".into(),
+            border_opacity: 0.09,
             graphics_mode: "css".into(),
             zone: ZoneSettings::default(),
             layout: OverlayLayout::default(),
@@ -661,6 +687,12 @@ pub struct VoiceState {
 #[serde(rename_all = "camelCase")]
 pub struct OverlayState {
     pub accent: String,
+    pub panel_color: String,
+    pub panel_opacity: f32,
+    pub text_color: String,
+    pub muted_color: String,
+    pub border_color: String,
+    pub border_opacity: f32,
     pub graphics_mode: String,
     pub pack: Option<PackView>,
     pub emotion: String,

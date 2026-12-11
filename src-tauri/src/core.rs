@@ -89,6 +89,12 @@ impl Core {
         let overlay = &settings.overlay;
         OverlayState {
             accent: overlay.accent.clone(),
+            panel_color: overlay.panel_color.clone(),
+            panel_opacity: overlay.panel_opacity,
+            text_color: overlay.text_color.clone(),
+            muted_color: overlay.muted_color.clone(),
+            border_color: overlay.border_color.clone(),
+            border_opacity: overlay.border_opacity,
             graphics_mode: overlay.graphics_mode.clone(),
             pack,
             emotion: settings.emotion.clone(),

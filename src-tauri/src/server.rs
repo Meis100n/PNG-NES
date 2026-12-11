@@ -107,7 +107,12 @@ async fn health() -> &'static str {
     "ok"
 }
 
-fn svg_response(body: &'static str) -> Response {
+fn themed_svg(svg: &'static str, core: &Core) -> String {
+    let accent = core.settings_snapshot().overlay.accent;
+    svg.replace("#3dd6c4", &accent)
+}
+
+fn svg_response(body: String) -> Response {
     (
         StatusCode::OK,
         [
@@ -119,16 +124,16 @@ fn svg_response(body: &'static str) -> Response {
         .into_response()
 }
 
-async fn starting_svg() -> Response {
-    svg_response(STARTING_SVG)
+async fn starting_svg(State(core): State<Arc<Core>>) -> Response {
+    svg_response(themed_svg(STARTING_SVG, &core))
 }
 
-async fn brb_svg() -> Response {
-    svg_response(BRB_SVG)
+async fn brb_svg(State(core): State<Arc<Core>>) -> Response {
+    svg_response(themed_svg(BRB_SVG, &core))
 }
 
-async fn ending_svg() -> Response {
-    svg_response(ENDING_SVG)
+async fn ending_svg(State(core): State<Arc<Core>>) -> Response {
+    svg_response(themed_svg(ENDING_SVG, &core))
 }
 
 async fn events(

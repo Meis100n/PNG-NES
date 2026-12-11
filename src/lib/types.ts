@@ -87,6 +87,12 @@ export interface OverlayLayout {
 
 export interface OverlaySettings {
   accent: string;
+  panelColor: string;
+  panelOpacity: number;
+  textColor: string;
+  mutedColor: string;
+  borderColor: string;
+  borderOpacity: number;
   graphicsMode: GraphicsMode;
   zone: ZoneSettings;
   layout: OverlayLayout;

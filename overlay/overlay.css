@@ -5,6 +5,7 @@
   --glass: rgba(9, 13, 18, 0.8);
   --glass-2: rgba(14, 19, 25, 0.9);
   --line: rgba(255, 255, 255, 0.09);
+  --panel-solid: #090c11;
   --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", monospace;
 }
 
@@ -224,7 +225,7 @@ body {
   left: 28px;
   padding: 5px 11px;
   border-radius: 999px;
-  background: #0b1016;
+  background: var(--panel-solid, #0b1016);
   border: 1px solid rgba(61, 214, 196, 0.5);
   color: var(--accent);
   font-size: 11px;
@@ -424,7 +425,7 @@ body {
   background:
     radial-gradient(900px 620px at 50% 8%, rgba(61, 214, 196, 0.12), transparent 62%),
     radial-gradient(800px 560px at 82% 92%, rgba(61, 214, 196, 0.07), transparent 60%),
-    #090c11;
+    var(--panel-solid, #090c11);
 }
 
 .screen::before {
@@ -600,7 +601,7 @@ body {
 }
 
 .graphics-svg .screen {
-  background: #090c11;
+  background: var(--panel-solid, #090c11);
 }
 
 .graphics-svg .screen::before {
@@ -616,7 +617,7 @@ body {
 }
 
 .graphics-svg .chip {
-  background: rgba(11, 16, 22, 0.82);
+  background: var(--glass);
 }
 
 
@@ -681,4 +682,27 @@ body {
   50% {
     transform: scale(1.015);
   }
+}
+
+
+/* themed inline SVG art */
+
+.panel-art .stop-panel {
+  stop-color: var(--glass-2);
+}
+
+.panel-art .stop-accent {
+  stop-color: var(--accent);
+}
+
+.panel-art .accent-stroke {
+  stroke: var(--accent);
+}
+
+.panel-art .accent-fill {
+  fill: var(--accent);
+}
+
+.panel-art .panel-fill {
+  fill: var(--panel-solid);
 }

@@ -150,6 +150,19 @@ function Icon({ name }: { name: IconName }) {
   }
 }
 
+function shadeHex(hex: string, amount: number): string {
+  const match = /^#([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!match) return hex;
+  const value = parseInt(match[1], 16);
+  const channel = (shift: number) => {
+    const base = (value >> shift) & 255;
+    return Math.max(0, Math.min(255, Math.round(base * (1 + amount))));
+  };
+  return `#${[channel(16), channel(8), channel(0)]
+    .map((part) => part.toString(16).padStart(2, "0"))
+    .join("")}`;
+}
+
 export default function SettingsApp() {
   const [control, setControl] = useState<ControlState | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -229,6 +242,19 @@ export default function SettingsApp() {
   useEffect(() => {
     document.documentElement.dataset.uiGraphics = settings?.uiGraphics ?? "css";
   }, [settings?.uiGraphics]);
+
+  useEffect(() => {
+    if (!settings) return;
+    const root = document.documentElement.style;
+    root.setProperty("--accent", settings.overlay.accent);
+    root.setProperty("--accent-2", shadeHex(settings.overlay.accent, -0.18));
+    root.setProperty("--text", settings.overlay.textColor);
+    root.setProperty("--muted", settings.overlay.mutedColor);
+  }, [
+    settings?.overlay.accent,
+    settings?.overlay.textColor,
+    settings?.overlay.mutedColor,
+  ]);
 
   // Persist local changes with a small debounce (slider drags produce many updates).
   useEffect(() => {

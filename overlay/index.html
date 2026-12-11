@@ -14,17 +14,17 @@
           <svg class="panel-art brand-art" viewBox="0 0 360 84" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <linearGradient id="brandFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#121a22" stop-opacity=".94"/>
-                <stop offset="1" stop-color="#080d12" stop-opacity=".94"/>
+                <stop class="stop-panel" offset="0" stop-opacity=".94"/>
+                <stop class="stop-panel" offset="1" stop-opacity=".94"/>
               </linearGradient>
               <linearGradient id="brandEdge" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#3dd6c4" stop-opacity=".65"/>
-                <stop offset=".6" stop-color="#3dd6c4" stop-opacity=".1"/>
-                <stop offset="1" stop-color="#3dd6c4" stop-opacity=".25"/>
+                <stop class="stop-accent" offset="0" stop-opacity=".65"/>
+                <stop class="stop-accent" offset=".6" stop-opacity=".1"/>
+                <stop class="stop-accent" offset="1" stop-opacity=".25"/>
               </linearGradient>
             </defs>
             <rect x="1" y="1" width="358" height="82" rx="16" fill="url(#brandFill)" stroke="url(#brandEdge)" stroke-width="1.4"/>
-            <path d="M 20 82 V 72" stroke="#3dd6c4" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+            <path class="accent-stroke" d="M 20 82 V 72" stroke-width="3" stroke-linecap="round" opacity=".8"/>
           </svg>
           <span class="live-dot"></span>
           <div class="brand-text">
@@ -51,18 +51,18 @@
         <svg class="panel-art chat-art" viewBox="0 0 404 724" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id="chatFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#111923" stop-opacity=".92"/>
-              <stop offset="1" stop-color="#080d12" stop-opacity=".94"/>
+              <stop class="stop-panel" offset="0" stop-opacity=".92"/>
+              <stop class="stop-panel" offset="1" stop-opacity=".94"/>
             </linearGradient>
             <linearGradient id="chatEdge" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#3dd6c4" stop-opacity=".55"/>
-              <stop offset=".55" stop-color="#3dd6c4" stop-opacity=".12"/>
-              <stop offset="1" stop-color="#3dd6c4" stop-opacity=".3"/>
+              <stop class="stop-accent" offset="0" stop-opacity=".55"/>
+              <stop class="stop-accent" offset=".55" stop-opacity=".12"/>
+              <stop class="stop-accent" offset="1" stop-opacity=".3"/>
             </linearGradient>
           </defs>
           <rect x="1" y="1" width="402" height="722" rx="20" fill="url(#chatFill)" stroke="url(#chatEdge)" stroke-width="1.5"/>
-          <rect x="1" y="1" width="402" height="52" rx="20" fill="#0b1117" opacity=".55"/>
-          <path d="M 20 53 H 384" stroke="#3dd6c4" stroke-opacity=".25"/>
+          <rect class="panel-fill" x="1" y="1" width="402" height="52" rx="20" opacity=".55"/>
+          <path class="accent-stroke" d="M 20 53 H 384" stroke-opacity=".25"/>
         </svg>
         <header class="panel-head">
           <span>ЧАТ</span>
@@ -75,18 +75,18 @@
         <svg class="panel-art now-art" viewBox="0 0 680 92" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id="nowFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#121a22" stop-opacity=".94"/>
-              <stop offset="1" stop-color="#080d12" stop-opacity=".94"/>
+              <stop class="stop-panel" offset="0" stop-opacity=".94"/>
+              <stop class="stop-panel" offset="1" stop-opacity=".94"/>
             </linearGradient>
             <linearGradient id="nowEdge" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#3dd6c4" stop-opacity=".55"/>
-              <stop offset=".6" stop-color="#3dd6c4" stop-opacity=".1"/>
-              <stop offset="1" stop-color="#3dd6c4" stop-opacity=".25"/>
+              <stop class="stop-accent" offset="0" stop-opacity=".55"/>
+              <stop class="stop-accent" offset=".6" stop-opacity=".1"/>
+              <stop class="stop-accent" offset="1" stop-opacity=".25"/>
             </linearGradient>
           </defs>
           <rect id="now-bg" x="1" y="1" width="678" height="90" rx="18" fill="url(#nowFill)" stroke="url(#nowEdge)" stroke-width="1.4"/>
           <rect id="np-svg-track" x="16" y="82" width="648" height="3" rx="1.5" fill="#ffffff" opacity=".08"/>
-          <rect id="np-fill-svg" x="16" y="82" width="0" height="3" rx="1.5" fill="#3dd6c4"/>
+          <rect id="np-fill-svg" class="accent-fill" x="16" y="82" width="0" height="3" rx="1.5"/>
         </svg>
         <div class="cover">
           <img id="np-cover-img" alt="" />
