@@ -224,6 +224,7 @@ impl Default for NowPlayingSettings {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase", default)]
 pub struct LayoutBox {
+    pub visible: bool,
     pub x: i32,
     pub y: i32,
     pub width: i32,
@@ -233,6 +234,7 @@ pub struct LayoutBox {
 impl Default for LayoutBox {
     fn default() -> Self {
         Self {
+            visible: true,
             x: 0,
             y: 0,
             width: 400,
@@ -258,42 +260,49 @@ impl Default for OverlayLayout {
         Self {
             // Matches the default 1920×1080 live composition.
             brand: LayoutBox {
+                visible: true,
                 x: 68,
                 y: 38,
                 width: 360,
                 height: 84,
             },
             socials: LayoutBox {
+                visible: true,
                 x: 1252,
                 y: 38,
                 width: 600,
                 height: 44,
             },
             chat: LayoutBox {
+                visible: true,
                 x: 1454,
                 y: 180,
                 width: 404,
                 height: 724,
             },
             now: LayoutBox {
+                visible: true,
                 x: 70,
                 y: 924,
                 width: 680,
                 height: 92,
             },
             starting: LayoutBox {
+                visible: true,
                 x: 300,
                 y: 190,
                 width: 1320,
                 height: 700,
             },
             brb: LayoutBox {
+                visible: true,
                 x: 300,
                 y: 190,
                 width: 1320,
                 height: 700,
             },
             ending: LayoutBox {
+                visible: true,
                 x: 300,
                 y: 190,
                 width: 1320,
@@ -337,6 +346,7 @@ impl Default for OverlaySettings {
 #[serde(rename_all = "camelCase", default)]
 pub struct ZoneSettings {
     pub enabled: bool,
+    pub visible: bool,
     pub x: i32,
     pub y: i32,
     pub width: i32,
@@ -347,6 +357,7 @@ impl Default for ZoneSettings {
     fn default() -> Self {
         Self {
             enabled: true,
+            visible: true,
             x: 70,
             y: 190,
             width: 680,

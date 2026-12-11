@@ -32,6 +32,7 @@ export interface NowPlayingSettings {
 
 export interface ZoneSettings {
   enabled: boolean;
+  visible: boolean;
   x: number;
   y: number;
   width: number;
@@ -67,6 +68,7 @@ export interface Social {
 }
 
 export interface LayoutBox {
+  visible: boolean;
   x: number;
   y: number;
   width: number;

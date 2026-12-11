@@ -31,6 +31,37 @@ export default function LivePanel({ settings, t, update }: Props) {
   const setCharacter = (patch: Partial<typeof character>) =>
     update((s) => ({ ...s, character: { ...s.character, ...patch } }));
 
+  const layoutVisibility = {
+    character: zone.visible !== false,
+    brand: overlay.layout.brand.visible !== false,
+    socials: overlay.layout.socials.visible !== false,
+    chat: settings.chat.enabled,
+    now: settings.nowPlaying.enabled,
+    starting: overlay.layout.starting.visible !== false,
+    brb: overlay.layout.brb.visible !== false,
+    ending: overlay.layout.ending.visible !== false,
+  };
+
+  const toggleLayoutItem = (key: keyof typeof layoutVisibility, value: boolean) => {
+    if (key === "character") {
+      setZone({ visible: value });
+    } else if (key === "chat") {
+      update((s) => ({ ...s, chat: { ...s.chat, enabled: value } }));
+    } else if (key === "now") {
+      update((s) => ({
+        ...s,
+        nowPlaying: { ...s.nowPlaying, enabled: value },
+      }));
+    } else {
+      setOverlay({
+        layout: {
+          ...overlay.layout,
+          [key]: { ...overlay.layout[key], visible: value },
+        },
+      });
+    }
+  };
+
   return (
     <div className="panel">
       <Card title={t("live.title")} hint={t("live.hint")}>
@@ -149,6 +180,8 @@ export default function LivePanel({ settings, t, update }: Props) {
               },
             })
           }
+          visibility={layoutVisibility}
+          onToggle={toggleLayoutItem}
           onReset={() => {
             setZone({ ...DEFAULT_CHARACTER_BOX });
             setOverlay({ layout: structuredClone(DEFAULT_LAYOUT) });

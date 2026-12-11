@@ -71,43 +71,49 @@
   }
 
   const DEFAULT_LAYOUT = {
-    brand: { x: 68, y: 38, width: 360, height: 84 },
-    socials: { x: 1252, y: 38, width: 600, height: 44 },
-    chat: { x: 1454, y: 180, width: 404, height: 724 },
-    now: { x: 70, y: 924, width: 680, height: 92 },
-    starting: { x: 300, y: 190, width: 1320, height: 700 },
-    brb: { x: 300, y: 190, width: 1320, height: 700 },
-    ending: { x: 300, y: 190, width: 1320, height: 700 },
+    brand: { visible: true, x: 68, y: 38, width: 360, height: 84 },
+    socials: { visible: true, x: 1252, y: 38, width: 600, height: 44 },
+    chat: { visible: true, x: 1454, y: 180, width: 404, height: 724 },
+    now: { visible: true, x: 70, y: 924, width: 680, height: 92 },
+    starting: { visible: true, x: 300, y: 190, width: 1320, height: 700 },
+    brb: { visible: true, x: 300, y: 190, width: 1320, height: 700 },
+    ending: { visible: true, x: 300, y: 190, width: 1320, height: 700 },
   };
 
   function layoutBox(state, key) {
     return (state.layout && state.layout[key]) || DEFAULT_LAYOUT[key];
   }
 
-  function applyBox(element, box) {
+  function applyBox(element, box, forceDisplay) {
     if (!element || !box) return;
     element.style.left = `${box.x}px`;
     element.style.top = `${box.y}px`;
     element.style.width = `${box.width}px`;
     element.style.height = `${box.height}px`;
+    if (forceDisplay) {
+      element.style.display = box.visible === false ? "none" : "";
+    }
   }
 
   function renderLayout(state) {
-    applyBox(document.querySelector(".brand"), layoutBox(state, "brand"));
-    applyBox($("live-socials"), layoutBox(state, "socials"));
+    applyBox(document.querySelector(".brand"), layoutBox(state, "brand"), true);
+    applyBox($("live-socials"), layoutBox(state, "socials"), true);
     applyBox($("chat"), layoutBox(state, "chat"));
     applyBox($("now"), layoutBox(state, "now"));
     applyBox(
       document.querySelector("#starting .screen-content"),
       layoutBox(state, "starting"),
+      true,
     );
     applyBox(
       document.querySelector("#brb .screen-content"),
       layoutBox(state, "brb"),
+      true,
     );
     applyBox(
       document.querySelector("#ending .screen-content"),
       layoutBox(state, "ending"),
+      true,
     );
   }
 
@@ -121,7 +127,7 @@
     );
     renderZoneArt(config, state.accent);
     const hasPack = !!(state.pack && state.pack.emotions && state.pack.emotions.length);
-    if (!hasPack) {
+    if (!hasPack || config.visible === false) {
       zone.classList.add("hidden");
       return;
     }

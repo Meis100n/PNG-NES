@@ -5,7 +5,7 @@ import type {
   OverlayLayout,
   ZoneSettings,
 } from "../../lib/types";
-import { Field, NumberInput } from "../ui";
+import { Field, NumberInput, Toggle } from "../ui";
 
 type LayoutKey = keyof OverlayLayout;
 type BoxKey = LayoutKey | "character";
@@ -16,20 +16,23 @@ interface Props {
   t: (k: keyof Dict) => string;
   onZone: (patch: Partial<ZoneSettings>) => void;
   onLayout: (key: LayoutKey, patch: Partial<LayoutBox>) => void;
+  visibility: Record<BoxKey, boolean>;
+  onToggle: (key: BoxKey, value: boolean) => void;
   onReset: () => void;
 }
 
 const DEFAULT_LAYOUT: OverlayLayout = {
-  brand: { x: 68, y: 38, width: 360, height: 84 },
-  socials: { x: 1252, y: 38, width: 600, height: 44 },
-  chat: { x: 1454, y: 180, width: 404, height: 724 },
-  now: { x: 70, y: 924, width: 680, height: 92 },
-  starting: { x: 300, y: 190, width: 1320, height: 700 },
-  brb: { x: 300, y: 190, width: 1320, height: 700 },
-  ending: { x: 300, y: 190, width: 1320, height: 700 },
+  brand: { visible: true, x: 68, y: 38, width: 360, height: 84 },
+  socials: { visible: true, x: 1252, y: 38, width: 600, height: 44 },
+  chat: { visible: true, x: 1454, y: 180, width: 404, height: 724 },
+  now: { visible: true, x: 70, y: 924, width: 680, height: 92 },
+  starting: { visible: true, x: 300, y: 190, width: 1320, height: 700 },
+  brb: { visible: true, x: 300, y: 190, width: 1320, height: 700 },
+  ending: { visible: true, x: 300, y: 190, width: 1320, height: 700 },
 };
 
 export const DEFAULT_CHARACTER_BOX: LayoutBox = {
+  visible: true,
   x: 70,
   y: 190,
   width: 680,
@@ -82,6 +85,8 @@ export default function LayoutEditor({
   t,
   onZone,
   onLayout,
+  visibility,
+  onToggle,
   onReset,
 }: Props) {
   const [selected, setSelected] = useState<BoxKey>("character");
@@ -207,6 +212,22 @@ export default function LayoutEditor({
 
   return (
     <div className="layout-editor">
+      <div className="layout-visibility">
+        <div className="layout-visibility-title">{t("live.layoutVisibility")}</div>
+        <div className="layout-visibility-grid">
+          {ITEMS.map((item) => (
+            <label className="layout-visibility-item" key={item.key}>
+              <span>{t(item.label)}</span>
+              <Toggle
+                checked={visibility[item.key]}
+                onChange={(value) => onToggle(item.key, value)}
+                label={t(item.label)}
+              />
+            </label>
+          ))}
+        </div>
+      </div>
+
       <div className="row wrap layout-views">
         {VIEWS.map((item) => (
           <button
@@ -231,7 +252,9 @@ export default function LayoutEditor({
           return (
             <div
               key={item.key}
-              className={`layout-block${active ? " active" : ""}`}
+              className={`layout-block${active ? " active" : ""}${
+                visibility[item.key] ? "" : " off"
+              }`}
               style={{
                 left: `${(box.x / 1920) * 100}%`,
                 top: `${(box.y / 1080) * 100}%`,
@@ -254,6 +277,17 @@ export default function LayoutEditor({
         <span className="pill accent">
           {t("live.layoutSelected")}: {selectedItem ? t(selectedItem.label) : ""}
         </span>
+        <label className="layout-selected-vis">
+          <span>
+            {t("live.layoutVisible")}:{" "}
+            {visibility[selected] ? t("common.on") : t("common.off")}
+          </span>
+          <Toggle
+            checked={visibility[selected]}
+            onChange={(value) => onToggle(selected, value)}
+            label={t("live.layoutVisible")}
+          />
+        </label>
         <button type="button" className="btn ghost" onClick={onReset}>
           {t("live.layoutReset")}
         </button>

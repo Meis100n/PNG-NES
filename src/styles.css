@@ -1305,3 +1305,45 @@ body.layout-dragging * {
 .layout-views {
   gap: 6px;
 }
+
+.layout-visibility {
+  padding: 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  background: #0f1319;
+}
+
+.layout-visibility-title {
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #c7d0dd;
+}
+
+.layout-visibility-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px 14px;
+}
+
+.layout-visibility-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.layout-block.off {
+  opacity: 0.4;
+  border-style: dashed;
+}
+
+.layout-selected-vis {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
