@@ -304,7 +304,7 @@ body {
 }
 
 .msg-text {
-  color: #dbe3ee;
+  color: var(--ink);
 }
 
 .chat-empty {
@@ -705,4 +705,231 @@ body {
 
 .panel-art .panel-fill {
   fill: var(--panel-solid);
+}
+
+/* ── design: minimal glass ─────────────────────────────────────── */
+
+html[data-design="glass"] .panel-art,
+html[data-design="glass"] .zone-art,
+html[data-design="glass"] .zone .corner {
+  display: none !important;
+}
+
+html[data-design="glass"] .brand,
+html[data-design="glass"] .chat,
+html[data-design="glass"] .now {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  box-shadow: 0 26px 80px rgba(0, 0, 0, 0.42);
+  -webkit-backdrop-filter: blur(24px) saturate(1.15);
+  backdrop-filter: blur(24px) saturate(1.15);
+}
+
+html[data-design="glass"] .brand {
+  padding: 16px 26px;
+}
+
+html[data-design="glass"] .chat {
+  border-radius: 28px;
+}
+
+html[data-design="glass"] .panel-head {
+  border-bottom: 1px solid var(--line);
+  letter-spacing: 0.24em;
+}
+
+html[data-design="glass"] .now {
+  border-radius: 22px;
+}
+
+html[data-design="glass"] .cover {
+  border-radius: 16px;
+}
+
+html[data-design="glass"] .zone {
+  border: 2px solid var(--line);
+  border-radius: 30px;
+  box-shadow: 0 26px 80px rgba(0, 0, 0, 0.4);
+}
+
+html[data-design="glass"] .zone-art {
+  display: none;
+}
+
+html[data-design="glass"] .zone-tag {
+  top: 14px;
+  left: 18px;
+  padding: 5px 12px;
+  border: 0;
+  background: var(--accent);
+  color: var(--panel-solid);
+  border-radius: 999px;
+  letter-spacing: 0.18em;
+}
+
+html[data-design="glass"] .screen-art {
+  display: none !important;
+}
+
+html[data-design="glass"] .screen {
+  background:
+    radial-gradient(
+      1000px 720px at 12% 8%,
+      color-mix(in srgb, var(--accent) 16%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      900px 700px at 90% 95%,
+      color-mix(in srgb, var(--accent) 10%, transparent),
+      transparent 66%
+    ),
+    var(--panel-solid);
+}
+
+html[data-design="glass"] .screen::before {
+  display: none;
+}
+
+html[data-design="glass"] .screen-content {
+  padding: 48px;
+  border: 1px solid var(--line);
+  border-radius: 36px;
+  background: color-mix(in srgb, var(--panel-solid) 72%, transparent);
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+}
+
+html[data-design="glass"] .screen h1 {
+  font-size: 82px;
+}
+
+html[data-design="glass"] .countdown {
+  font-size: 118px;
+}
+
+/* ── design: broadcast ─────────────────────────────────────────── */
+
+html[data-design="broadcast"] .panel-art,
+html[data-design="broadcast"] .zone-art,
+html[data-design="broadcast"] .zone .corner {
+  display: none !important;
+}
+
+html[data-design="broadcast"] .brand,
+html[data-design="broadcast"] .chat,
+html[data-design="broadcast"] .now {
+  background: var(--panel-solid);
+  border: 0;
+  border-left: 6px solid var(--accent);
+  border-radius: 2px;
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.28);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-design="broadcast"] .brand {
+  padding: 14px 24px;
+}
+
+html[data-design="broadcast"] .brand-text h1 {
+  font-size: 38px;
+  letter-spacing: 0.06em;
+}
+
+html[data-design="broadcast"] .live-dot {
+  border-radius: 0;
+}
+
+html[data-design="broadcast"] .chat .panel-head {
+  background: var(--accent);
+  color: var(--panel-solid);
+  border-bottom: 0;
+  padding: 12px 16px;
+}
+
+html[data-design="broadcast"] .chat .status-pill {
+  border-color: color-mix(in srgb, var(--panel-solid) 45%, transparent);
+  color: var(--panel-solid);
+}
+
+html[data-design="broadcast"] .chat .status-pill.on {
+  background: var(--panel-solid);
+  color: var(--accent);
+}
+
+html[data-design="broadcast"] .chat-messages {
+  padding: 16px 18px 20px;
+}
+
+html[data-design="broadcast"] .now {
+  border-radius: 2px;
+}
+
+html[data-design="broadcast"] .cover {
+  border-radius: 0;
+}
+
+html[data-design="broadcast"] .zone {
+  border: 4px solid var(--accent);
+  border-radius: 0;
+  box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.3);
+}
+
+html[data-design="broadcast"] .zone-tag {
+  top: -19px;
+  left: 0;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 0;
+  background: var(--accent);
+  color: var(--panel-solid);
+}
+
+html[data-design="broadcast"] .screen-art {
+  display: none !important;
+}
+
+html[data-design="broadcast"] .screen {
+  background: var(--panel-solid);
+}
+
+html[data-design="broadcast"] .screen::before {
+  inset: 0;
+  transform: none;
+  opacity: 1;
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 48px,
+    color-mix(in srgb, var(--accent) 8%, transparent) 48px 50px
+  );
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+html[data-design="broadcast"] .screen-content {
+  align-items: flex-start;
+  text-align: left;
+  padding-left: 56px;
+  border-left: 10px solid var(--accent);
+}
+
+html[data-design="broadcast"] .screen h1 {
+  font-size: 104px;
+  line-height: 0.98;
+}
+
+html[data-design="broadcast"] .screen .lead,
+html[data-design="broadcast"] .screen .muted {
+  max-width: 100%;
+}
+
+html[data-design="broadcast"] .socials.center {
+  justify-content: flex-start;
+  margin-top: 28px;
+}
+
+html[data-design="broadcast"] .countdown {
+  font-size: 150px;
 }

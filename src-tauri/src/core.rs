@@ -95,6 +95,7 @@ impl Core {
             muted_color: overlay.muted_color.clone(),
             border_color: overlay.border_color.clone(),
             border_opacity: overlay.border_opacity,
+            design: overlay.design.clone(),
             graphics_mode: overlay.graphics_mode.clone(),
             pack,
             emotion: settings.emotion.clone(),

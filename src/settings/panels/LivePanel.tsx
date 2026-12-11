@@ -1,5 +1,9 @@
 import type { Dict } from "../../lib/i18n";
-import type { GraphicsMode, Settings } from "../../lib/types";
+import type {
+  GraphicsMode,
+  OverlayDesign,
+  Settings,
+} from "../../lib/types";
 import {
   Card,
   ColorField,
@@ -13,6 +17,16 @@ import LayoutEditor, {
   DEFAULT_CHARACTER_BOX,
   DEFAULT_LAYOUT,
 } from "./LayoutEditor";
+
+const DESIGNS: { id: OverlayDesign; label: keyof Dict; hint: keyof Dict }[] = [
+  { id: "neon", label: "live.designNeon", hint: "live.designNeonHint" },
+  { id: "glass", label: "live.designGlass", hint: "live.designGlassHint" },
+  {
+    id: "broadcast",
+    label: "live.designBroadcast",
+    hint: "live.designBroadcastHint",
+  },
+];
 
 interface Props {
   settings: Settings;
@@ -254,6 +268,30 @@ export default function LivePanel({ settings, t, update }: Props) {
           >
             {t("live.addSocial")}
           </button>
+        </div>
+      </Card>
+
+      <Card title={t("live.design")} hint={t("live.designHint")}>
+        <div className="design-grid">
+          {DESIGNS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`design-card${overlay.design === item.id ? " active" : ""}`}
+              onClick={() => setOverlay({ design: item.id })}
+            >
+              <span
+                className={`design-sample design-sample-${item.id}`}
+                aria-hidden="true"
+              >
+                <span />
+                <span />
+                <span />
+              </span>
+              <strong>{t(item.label)}</strong>
+              <span className="hint">{t(item.hint)}</span>
+            </button>
+          ))}
         </div>
       </Card>
 

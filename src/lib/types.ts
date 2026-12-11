@@ -2,6 +2,7 @@ export type Language = "auto" | "ru" | "en";
 export type Scene = "live" | "starting" | "brb" | "ending";
 export type Tab = Scene | "character" | "audio" | "chat" | "now" | "hotkeys" | "profiles" | "obs" | "about";
 export type GraphicsMode = "css" | "svg";
+export type OverlayDesign = "neon" | "glass" | "broadcast";
 
 export interface AudioSettings {
   device: string | null;
@@ -93,6 +94,7 @@ export interface OverlaySettings {
   mutedColor: string;
   borderColor: string;
   borderOpacity: number;
+  design: OverlayDesign;
   graphicsMode: GraphicsMode;
   zone: ZoneSettings;
   layout: OverlayLayout;

@@ -95,6 +95,9 @@ impl Settings {
         }
         o.panel_opacity = o.panel_opacity.clamp(0.0, 1.0);
         o.border_opacity = o.border_opacity.clamp(0.0, 1.0);
+        if !matches!(o.design.as_str(), "neon" | "glass" | "broadcast") {
+            o.design = "glass".into();
+        }
         if !matches!(o.graphics_mode.as_str(), "css" | "svg") {
             o.graphics_mode = "css".into();
         }
@@ -336,6 +339,7 @@ pub struct OverlaySettings {
     pub muted_color: String,
     pub border_color: String,
     pub border_opacity: f32,
+    pub design: String,
     pub graphics_mode: String,
     pub zone: ZoneSettings,
     pub layout: OverlayLayout,
@@ -356,6 +360,7 @@ impl Default for OverlaySettings {
             muted_color: "#93a0b4".into(),
             border_color: "#ffffff".into(),
             border_opacity: 0.09,
+            design: "glass".into(),
             graphics_mode: "css".into(),
             zone: ZoneSettings::default(),
             layout: OverlayLayout::default(),
@@ -693,6 +698,7 @@ pub struct OverlayState {
     pub muted_color: String,
     pub border_color: String,
     pub border_opacity: f32,
+    pub design: String,
     pub graphics_mode: String,
     pub pack: Option<PackView>,
     pub emotion: String,

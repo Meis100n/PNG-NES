@@ -429,6 +429,7 @@
     const svg = state.graphicsMode === "svg";
     document.documentElement.classList.toggle("graphics-svg", svg);
     document.documentElement.classList.toggle("graphics-css", !svg);
+    document.documentElement.dataset.design = state.design || "glass";
     const panelOpacity = Math.max(0, Math.min(1, Number(state.panelOpacity ?? 0.8)));
     const borderOpacity = Math.max(0, Math.min(1, Number(state.borderOpacity ?? 0.09)));
     const accent = state.accent || "#3dd6c4";
